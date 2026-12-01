@@ -1277,7 +1277,7 @@ try{me=JSON.parse(localStorage.getItem("me")||"null")}catch(e){}
 const $=id=>document.getElementById(id);
 const esc=v=>String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const deptOf=x=>x.dept||depts[0]||DEFAULT_DEPTS[0];
-const isMedicalDevicesDept=name=>normName(name).includes("اجهزه طبيه");
+const isMedicalDevicesDept=name=>/اجهزه\s*(ال)?طبيه/.test(normName(name));
 const isMedicalDept=name=>/طب|صيدل|تمريض|تحليل|مختبر|صحي|أسنان|علاج|تخدير|أشعة|بصريات/i.test(String(name||""));
 const hasFifthStage=deptName=>{
  const n=String(deptName||"").trim();
