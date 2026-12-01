@@ -2095,6 +2095,25 @@ async function submitPrivateReply(noticeId,senderSide){
 }
 
 const MAX_FILE_BYTES=10*1024*1024;
+let busyBtnEl=null,busyLastText="";
+function setBusyText(t){if(busyBtnEl){busyBtnEl.textContent=t;busyLastText=t}}
+function busyWrap(fn,btnId){
+ return async function(...a){
+  let b=btnId?document.getElementById(btnId):(document.activeElement&&document.activeElement.tagName==="BUTTON"?document.activeElement:null);
+  if(b&&b.dataset.busy==="1")return;
+  const old=b?b.textContent:"";
+  if(b){b.dataset.busy="1";b.disabled=true;busyBtnEl=b;setBusyText("⏳ جارٍ الحفظ...")}
+  try{return await fn.apply(this,a)}
+  finally{
+   if(b){
+    b.dataset.busy="0";b.disabled=false;
+    if(b.textContent===busyLastText)b.textContent=old;
+   }
+   busyBtnEl=null;busyLastText="";
+  }
+ };
+}
+
 function errMsg(e){try{return (e&&(e.code?e.code+" - ":"")+(e.message||e))||"unknown"}catch(_){return "unknown"}}
 function guessMime(f){
  const n=(f.name||"").toLowerCase();
@@ -2179,9 +2198,13 @@ async function readAttachment(inputId){
  await authReady;
  try{
   for(let i=0;i<chunks.length;i++){
-   await setDoc(doc(db,"file_chunks",chunkId+"_"+i),{
-    chunkId,index:i,data:chunks[i],createdAt:serverTimestamp()
-   });
+   setBusyText("⏳ جارٍ رفع الملف "+(i+1)+"/"+chunks.length);
+   await Promise.race([
+    setDoc(doc(db,"file_chunks",chunkId+"_"+i),{
+     chunkId,index:i,data:chunks[i],createdAt:serverTimestamp()
+    }),
+    new Promise((_,rej)=>setTimeout(()=>rej(new Error("انتهت مهلة الرفع، تحقق من الإنترنت وأعد المحاولة")),90000))
+   ]);
   }
  }catch(e){
   console.error("file_chunks upload failed",e);
@@ -4042,6 +4065,11 @@ refreshDeptSelects();
 fill("gSection",SECTIONS,'<option value="">اختر</option>');
 fill("tSection",SECTIONS,'<option value="all">كل الشعب</option>');
 fill("rSection",SECTIONS,'<option value="all">كل الشعب</option>');
+addSubjectItem=busyWrap(addSubjectItem,"subSaveBtn");
+saveAdminSubject=busyWrap(saveAdminSubject,"admSubSaveBtn");
+publish=busyWrap(publish,"admPubBtn");
+repPublish=busyWrap(repPublish,"rPubBtn");
+attachFileToSubject=busyWrap(attachFileToSubject,null);
 Object.assign(window,{show,switchAuthMode,toggleSecretVisibility,requestWhatsAppCode,completeRegistration,directCodeLogin,adminLogin,logout,sTab,aTab,setFilter,onLoginDeptChange,onDeptChange,toggleStageForRole,toggleHomeSchedule,addNewDept,renameActiveDept,deleteActiveDept,saveActiveDeptLogo,saveDeptLogoFromManager,changeUserRole,assignSubjectToTeacher,toggleInlineEditUser,saveSingleStudentField,promoteStageStudents,addExamRoomItem,assignSeatsAndRooms,exportExamSeatsExcel,exportExamSeatsImage,startPrivateNoticeForStudent,publish,editAdminNotice,resetAdmForm,repPublish,editRepNotice,resetRepForm,removeNoticeAttachment,removeSubjectFile,editSubjectItem,resetSubjectForm,editHomeworkItem,resetHomeworkForm,editScheduleItem,resetScheduleForm,saveAdminSubject,editAdminSubject,resetAdminSubjectForm,saveAdminHomework,editAdminHomework,resetAdminHomeworkForm,saveAdminSchedule,editAdminSchedule,resetAdminScheduleForm,addSubjectItem,attachFileToSubject,addSubjectNoticeItem,openSubjectDetail,closeSubjectDetail,openSubjectFile,addHomeworkItem,addScheduleItem,selectScheduleDay,deleteDocByCollection,removeNotice,removeCode,resetCode,genCodes,sendSingleCodeWhatsApp,sendCodesWhatsApp,copyCodes,saveBrandSettings,resetLoginBannerImage,updateStudentPhoto,installApp,toggleBell,toggleSound,openAttachment,clearLocalFiles,toggleNoticeText,renderDeptPermissions,selectStageForMgmt,openStageStandalonePage,closeStageStandalonePage,selectSectionForMgmt,selectSubCardForMgmt,submitPrivateReply,toggleNoticeReaction,toggleViewersList});
 </script>
 <script>
