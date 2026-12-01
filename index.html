@@ -2095,6 +2095,17 @@ async function submitPrivateReply(noticeId,senderSide){
 }
 
 const MAX_FILE_BYTES=10*1024*1024;
+function errMsg(e){try{return (e&&(e.code?e.code+" - ":"")+(e.message||e))||"unknown"}catch(_){return "unknown"}}
+function guessMime(f){
+ const n=(f.name||"").toLowerCase();
+ if(f.type&&f.type!=="application/octet-stream")return f.type;
+ if(n.endsWith(".pdf"))return "application/pdf";
+ if(n.endsWith(".docx"))return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+ if(n.endsWith(".doc"))return "application/msword";
+ if(n.endsWith(".pptx"))return "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+ if(n.endsWith(".ppt"))return "application/vnd.ms-powerpoint";
+ return f.type||"application/octet-stream";
+}
 const INLINE_B64_LIMIT=600*1024;
 const CHUNK_B64_SIZE=520*1024;
 
@@ -2139,7 +2150,7 @@ async function readAttachment(inputId){
   alert("حجم الملف كبير جداً (الحد الأقصى 10 ميغابايت).");
   throw new Error("size");
  }
- const mime=f.type||"application/octet-stream";
+ const mime=guessMime(f);
  const rawBuf=await f.arrayBuffer();
  const rawBytes=new Uint8Array(rawBuf);
  const rawB64=bytesToBase64(rawBytes);
@@ -2166,10 +2177,16 @@ async function readAttachment(inputId){
   chunks.push(payloadB64.slice(i,i+CHUNK_B64_SIZE));
  }
  await authReady;
- for(let i=0;i<chunks.length;i++){
-  await setDoc(doc(db,"file_chunks",chunkId+"_"+i),{
-   chunkId,index:i,data:chunks[i],createdAt:serverTimestamp()
-  });
+ try{
+  for(let i=0;i<chunks.length;i++){
+   await setDoc(doc(db,"file_chunks",chunkId+"_"+i),{
+    chunkId,index:i,data:chunks[i],createdAt:serverTimestamp()
+   });
+  }
+ }catch(e){
+  console.error("file_chunks upload failed",e);
+  alert("تعذر رفع الملف الكبير (file_chunks).\nالسبب: "+errMsg(e)+"\nإذا كان السبب permission-denied فعدّل قواعد Firestore لتسمح بمجموعة file_chunks.");
+  throw new Error("size");
  }
  return{name:f.name,type:mime,chunkId,chunkCount:chunks.length,compressed,size:f.size};
 }
@@ -2529,7 +2546,7 @@ async function publish(){
   if(editId)await updateDoc(doc(db,"notices",editId),payload);
   else{payload.author="الأدمن الرئيسي";payload.authorRole="admin";payload.authorCode="ADMIN";payload.replies=[];payload.views=[];payload.reactions={};payload.createdAt=serverTimestamp();await addDoc(collection(db,"notices"),payload)}
   resetAdmForm();aTab("notices");
- }catch(e){if(e.message!=="size")alert("تعذر حفظ التبليغ.")}
+ }catch(e){if(e.message!=="size"){console.error(e);alert("تعذر حفظ التبليغ.\n("+errMsg(e)+")")}}
 }
 function editAdminNotice(id){
  const n=notices.find(x=>x.id===id);if(!n)return;
@@ -2579,7 +2596,7 @@ async function repPublish(){
    await addDoc(collection(db,"notices"),payload);
   }
   resetRepForm();alert("تم حفظ التبليغ بنجاح.");
- }catch(e){if(e.message!=="size")alert("تعذر تنفيذ العملية.")}
+ }catch(e){if(e.message!=="size"){console.error(e);alert("تعذر تنفيذ العملية.\n("+errMsg(e)+")")}}
 }
 function editRepNotice(id){
  const n=notices.find(x=>x.id===id);if(!n||!me||deptOf(n)!==me.dept||!canManageNotice(me,n))return;
@@ -2696,7 +2713,7 @@ async function addSubjectItem(){
   await addDoc(collection(db,"subjects"),payload);
   resetSubjectForm();
   alert("تم حفظ المحاضرة / المادة بنجاح.");
- }catch(e){if(e.message!=="size")alert("تعذر حفظ المحاضرة.")}
+ }catch(e){if(e.message!=="size"){console.error(e);alert("تعذر حفظ المحاضرة.\n("+errMsg(e)+")")}}
 }
 async function attachFileToSubject(subjectId){
  const s=subjects.find(x=>x.id===subjectId);
@@ -2708,7 +2725,7 @@ async function attachFileToSubject(subjectId){
   await updateDoc(doc(db,"subjects",subjectId),{files:arrayUnion(att)});
   inp.value="";
   alert("تم إرفاق الملف بالمحاضرة.");
- }catch(e){if(e.message!=="size")alert("تعذر إرفاق الملف.")}
+ }catch(e){if(e.message!=="size"){console.error(e);alert("تعذر إرفاق الملف.\n("+errMsg(e)+")")}}
 }
 
 function canPostSubjectNotice(subjectObj){
@@ -2935,7 +2952,7 @@ async function saveAdminSubject(){
    files:att?[att]:[],subjectNotices:[],createdAt:serverTimestamp()
   });
   resetAdminSubjectForm();alert("تمت إضافة المحاضرة بنجاح.");
- }catch(e){if(e.message!=="size")alert("تعذر حفظ المحاضرة.")}
+ }catch(e){if(e.message!=="size"){console.error(e);alert("تعذر حفظ المحاضرة.\n("+errMsg(e)+")")}}
 }
 function resetAdminHomeworkForm(){
  if($("admHwEditId"))$("admHwEditId").value="";
