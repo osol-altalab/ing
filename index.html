@@ -1411,6 +1411,8 @@ const hasFifthStage=deptName=>{
 const stagesForDept=deptName=>hasFifthStage(deptName)?[...BASE_STAGES,FIFTH_STAGE]:[...BASE_STAGES];
 const roleLabel=r=>ROLES[r]||ROLES.student;
 const hasSeatBadge=r=>["student","rep"].includes(r||"student");
+const MAIN_ADMIN_EMAILS=["rwsh2001@gmail.com"];
+const isAllowedAdminUser=u=>Boolean(u&&!u.isAnonymous&&u.email&&MAIN_ADMIN_EMAILS.includes(String(u.email).trim().toLowerCase()));
 const isStaffRole=r=>["rep","rapporteur","teacher","dept_admin"].includes(r||"student");
 
 const isDeptLeader=u=>Boolean(u&&["rapporteur","dept_admin"].includes(u.role||"student"));
@@ -2671,7 +2673,9 @@ function enterStudentShell(initialTab="home"){
 }
 
 async function adminLogin(){
- try{await signInWithEmailAndPassword(auth,$("adminEmail").value.trim(),$("adminPassword").value);$("aErr").textContent="";$("adminPassword").value=""}
+ const em=$("adminEmail").value.trim().toLowerCase();
+ if(!MAIN_ADMIN_EMAILS.includes(em)){$("aErr").textContent="هذا البريد غير مخوّل للدخول كأدمن رئيسي.";return}
+ try{await signInWithEmailAndPassword(auth,em,$("adminPassword").value);$("aErr").textContent="";$("adminPassword").value=""}
  catch(e){$("aErr").textContent="البريد أو كلمة المرور غير صحيحة."}
 }
 
@@ -4336,7 +4340,8 @@ function startAcademicStreams(){
 
 onAuthStateChanged(auth,async u=>{
  if(!u){if(unsubN){unsubN();unsubN=null}if(unsubC){unsubC();unsubC=null}await signInAnonymously(auth).catch(()=>{});return}
- isAdminView=!u.isAnonymous;
+ if(!u.isAnonymous&&!isAllowedAdminUser(u)){isAdminView=false;$("aErr").textContent="هذا البريد غير مخوّل للدخول كأدمن رئيسي.";await signOut(auth).catch(()=>{});return}
+ isAdminView=isAllowedAdminUser(u);
  readyRes();startBrandSync();startAppBannerSync();startNotices(true);startCodes(true);startAcademicStreams();
  if(isAdminView){renderAdmin();aTab("new");show("admin")}
  else{if(me)enterStudentShell("home");else show("login")}
