@@ -1415,10 +1415,10 @@ const isStaffRole=r=>["rep","rapporteur","teacher","dept_admin"].includes(r||"st
 
 const isDeptLeader=u=>Boolean(u&&["rapporteur","dept_admin"].includes(u.role||"student"));
 const canManageAll=u=>isDeptLeader(u);
-const canManageDeptPerms=u=>isDeptLeader(u);
-const canSendPrivateNotice=u=>isDeptLeader(u);
-const canSeeFullDeptNotices=u=>isAdminView||isDeptLeader(u);
-const canSeeViewStats=u=>isAdminView||(u&&["rep","rapporteur","dept_admin"].includes(u.role||"student"));
+const canManageDeptPerms=()=>false;
+const canSendPrivateNotice=()=>false;
+const canSeeFullDeptNotices=()=>isAdminView;
+const canSeeViewStats=()=>isAdminView;
 
 const canPublishNotice=u=>isAdminView||(u&&["rep","rapporteur","dept_admin"].includes(u.role||"student"));
 const canPublishAcademic=u=>isAdminView||(u&&["teacher","rep","rapporteur","dept_admin"].includes(u.role||"student"));
@@ -1428,6 +1428,7 @@ const canManageNotice=(u,n)=>{
  if(!n)return false;
  if(isAdminView)return true;
  if(!u)return false;
+ if(n.channel==="private_student")return Boolean(n.authorCode&&u.code&&n.authorCode===u.code);
  if(isDeptLeader(u))return true;
  if(n.authorCode&&u.code&&n.authorCode===u.code)return true;
  return false;
@@ -1520,6 +1521,7 @@ function findMatchingUsers(queryText,restrictDept=""){
 }
 
 function stuSearchResultsHtml(deptName,q){
+ if(!isAdminView)return "";
  q=String(q||"").trim();
  if(!q)return "";
  const list=findMatchingUsers(q,deptName);
@@ -1540,6 +1542,7 @@ function stuPanelSearchRun(deptName,v){
 }
 
 function renderMatchedSearchCard(list,queryText){
+ if(!isAdminView)return "";
  const q=String(queryText||"").trim();
  if(!q)return "";
  if(!list.length){
@@ -1565,35 +1568,55 @@ function renderMatchedSearchCard(list,queryText){
  </div>`;
 }
 
+async function sha256Hex(txt){
+ const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(String(txt||"")));
+ return Array.from(new Uint8Array(buf),b=>b.toString(16).padStart(2,"0")).join("");
+}
 async function checkDuplicateNameOnly(cleanName,excludeCodeId=""){
  const nKey=normName(cleanName);
  if(!nKey)return "";
  const targetId=String(excludeCodeId||"").trim().toUpperCase();
- for(const c of codes){
-  if(targetId&&String(c.id||"").trim().toUpperCase()===targetId)continue;
-  if(c.name&&normName(c.name)===nKey)return "هذا الاسم مسجل في حساب آخر.";
+ if(isAdminView){
+  for(const c of codes){
+   if(targetId&&String(c.id||"").trim().toUpperCase()===targetId)continue;
+   if(c.name&&normName(c.name)===nKey)return "هذا الاسم مسجل في حساب آخر.";
+  }
+  const qAll=await getDocs(collection(db,"codes"));
+  for(const docSnap of qAll.docs){
+   if(targetId&&String(docSnap.id||"").trim().toUpperCase()===targetId)continue;
+   const d=docSnap.data();
+   if(d.name&&normName(d.name)===nKey)return "هذا الاسم مسجل في حساب آخر.";
+  }
+  return "";
  }
- const qAll=await getDocs(collection(db,"codes"));
- for(const docSnap of qAll.docs){
-  if(targetId&&String(docSnap.id||"").trim().toUpperCase()===targetId)continue;
-  const d=docSnap.data();
-  if(d.name&&normName(d.name)===nKey)return "هذا الاسم مسجل في حساب آخر.";
- }
+ try{
+  const h=await sha256Hex("n:"+nKey);
+  const snap=await getDoc(doc(db,"reg_index",h));
+  if(snap.exists()&&(!targetId||snap.data().code!==targetId))return "هذا الاسم مسجل في حساب آخر.";
+ }catch(e){}
  return "";
 }
 async function checkDuplicatePhoneOnly(cleanPhone,excludeCodeId=""){
  if(!cleanPhone)return "";
  const targetId=String(excludeCodeId||"").trim().toUpperCase();
- for(const c of codes){
-  if(targetId&&String(c.id||"").trim().toUpperCase()===targetId)continue;
-  if(c.phone&&normPhone(c.phone)===cleanPhone)return "رقم الهاتف مستخدم في حساب آخر.";
+ if(isAdminView){
+  for(const c of codes){
+   if(targetId&&String(c.id||"").trim().toUpperCase()===targetId)continue;
+   if(c.phone&&normPhone(c.phone)===cleanPhone)return "رقم الهاتف مستخدم في حساب آخر.";
+  }
+  const qAll=await getDocs(collection(db,"codes"));
+  for(const docSnap of qAll.docs){
+   if(targetId&&String(docSnap.id||"").trim().toUpperCase()===targetId)continue;
+   const d=docSnap.data();
+   if(d.phone&&normPhone(d.phone)===cleanPhone)return "رقم الهاتف مستخدم في حساب آخر.";
+  }
+  return "";
  }
- const qAll=await getDocs(collection(db,"codes"));
- for(const docSnap of qAll.docs){
-  if(targetId&&String(docSnap.id||"").trim().toUpperCase()===targetId)continue;
-  const d=docSnap.data();
-  if(d.phone&&normPhone(d.phone)===cleanPhone)return "رقم الهاتف مستخدم في حساب آخر.";
- }
+ try{
+  const h=await sha256Hex("p:"+cleanPhone);
+  const snap=await getDoc(doc(db,"reg_index",h));
+  if(snap.exists()&&(!targetId||snap.data().code!==targetId))return "رقم الهاتف مستخدم في حساب آخر.";
+ }catch(e){}
  return "";
 }
 async function checkDuplicateAccount(cleanName,phone,excludeCodeId=""){
@@ -1603,6 +1626,7 @@ async function checkDuplicateAccount(cleanName,phone,excludeCodeId=""){
 }
 
 function toggleInlineEditUser(codeId){
+ if(!isAdminView){alert("تعديل المستخدمين متاح للأدمن الرئيسي فقط.");return}
  if(editingUserIds.has(codeId))editingUserIds.delete(codeId);
  else editingUserIds.add(codeId);
  if(me&&currentStudentTab==="perms"&&canManageDeptPerms(me))renderDeptPermissions();
@@ -1619,6 +1643,7 @@ function getFieldInputValue(codeId,fieldName){
 }
 
 async function saveSingleStudentField(codeId,fieldName){
+ if(!isAdminView){alert("تعديل بيانات المستخدمين متاح للأدمن الرئيسي فقط.");return}
  const stu=codes.find(c=>c.id===codeId);
  if(!stu)return;
  const rawVal=getFieldInputValue(codeId,fieldName);
@@ -1652,7 +1677,7 @@ async function saveSingleStudentField(codeId,fieldName){
 }
 
 async function assignSubjectToTeacher(teacherCodeId,subjectId){
- if(!isAdminView&&!(me&&canManageDeptPerms(me))){alert("ربط الأستاذ بالمادة متاح للأدمن الرئيسي أو مدير القسم أو المقرر.");return}
+ if(!isAdminView){alert("ربط الأستاذ بالمادة متاح للأدمن الرئيسي فقط.");return}
  const teacherObj=codes.find(c=>c.id===teacherCodeId);
  const deptName=teacherObj?deptOf(teacherObj):(isAdminView?activeDept:(me&&me.dept));
  const deptSubs=subjects.filter(s=>deptOf(s)===deptName);
@@ -2200,7 +2225,7 @@ async function toggleNoticeReaction(noticeId,emoji){
  }
 }
 function toggleViewersList(noticeId){
- if(!noticeId)return;
+ if(!isAdminView||!noticeId)return;
  if(openViewersIds.has(noticeId))openViewersIds.delete(noticeId);
  else openViewersIds.add(noticeId);
  scheduleRenderStudent();
@@ -2446,6 +2471,8 @@ function show(id){["login","adminLogin","student","admin"].forEach(x=>$(x).class
 async function logout(){
  await touchPresence(false);
  if(presenceTimer){clearInterval(presenceTimer);presenceTimer=null}
+ if(unsubC){unsubC();unsubC=null}
+ codes=[];
  me=null;isAdminView=false;try{localStorage.removeItem("me")}catch(e){}
  setAppIconBadge(0);
  $("lCodeReg").value="";$("inCode").value="";$("bellPop").classList.add("hidden");
@@ -2478,10 +2505,15 @@ async function requestWhatsAppCode(){
   }
   if(!code){err.textContent="تعذر توليد رمز، حاول مرة أخرى.";return}
   await setDoc(doc(db,"codes",code),{name,phone,dept,stage,section,role:"student",used:false,createdAt:serverTimestamp()});
+  try{
+   const nh=await sha256Hex("n:"+normName(name));
+   const ph=await sha256Hex("p:"+phone);
+   await Promise.all([setDoc(doc(db,"reg_index",nh),{code,createdAt:serverTimestamp()}),setDoc(doc(db,"reg_index",ph),{code,createdAt:serverTimestamp()})]);
+  }catch(e){}
   $("waCodePrompt").classList.remove("hidden");
   $("lCodeReg").focus();
   const waMsg="رمز الدخول الخاص بك لتطبيق ("+appTitle+") هو: "+code+"\nالقسم: "+dept+"\n⚠️ لا تشارك هذا الرمز مع أي شخص واحتفظ به للدخول إذا سجلت الخروج.";
-  window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(waMsg),"_blank");
+  window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(waMsg),"_blank","noopener,noreferrer");
  }catch(e){err.textContent="تعذر إرسال الرمز."}
  finally{btn.disabled=false}
 }
@@ -2614,7 +2646,7 @@ function applyStudentHeaderAndPermissions(){
  if(isMgr){
   if(canManageAll(me)){
    fill("rStage",stList,'<option value="all">كل المراحل</option>');
-   $("repScopeMeta").textContent="صلاحية كاملة (مدير قسم / مقرر): رؤية وتعديل وحذف جميع التبليغات والجداول والمحاضرات والواجبات في قسم "+me.dept;
+   $("repScopeMeta").textContent="صلاحية إدارة التبليغات والجداول والمحاضرات والواجبات في قسم "+me.dept+" (صلاحيات المستخدمين والخصوصية عند الأدمن الرئيسي فقط).";
   }else if(me.role==="rep"){
    $("rStage").innerHTML=`<option value="${esc(me.stage)}">${esc(me.stage)}</option>`;
    $("repScopeMeta").textContent="نشر تبليغات ومواد وواجبات وجداول مرحلتك ("+me.stage+") وتعديل أو حذف ما تنشره.";
@@ -2626,6 +2658,8 @@ function applyStudentHeaderAndPermissions(){
 function enterStudentShell(initialTab="home"){
  if(!me)return;
  homeSchedExpanded=false;
+ startCodes(true);
+ startNotices(true);
  startPresenceLoop();
  applyStudentHeaderAndPermissions();
  renderStudent();
@@ -3255,6 +3289,7 @@ async function deleteDocByCollection(colName,id){
 }
 
 async function changeUserRole(codeId,newRole){
+ if(!isAdminView){alert("إعطاء الصلاحيات متاح للأدمن الرئيسي فقط.");return}
  try{
   const data={role:newRole};
   if(!hasSeatBadge(newRole)){
@@ -3274,7 +3309,7 @@ function nextStageName(currentStage,deptName){
  return chain[idx+1];
 }
 async function promoteStageStudents(){
- if(!me||!canManageDeptPerms(me))return;
+ if(!isAdminView){alert("ترحيل المراحل متاح للأدمن الرئيسي فقط.");return}
  const deptName=me.dept||DEFAULT_DEPTS[0];
  const fromStage=$("promoStageSelect").value;
  const secFilter=$("promoSectionSelect").value||"all";
@@ -3316,6 +3351,7 @@ async function addExamRoomItem(){
  }catch(e){alert("تعذر إضافة القاعة.")}
 }
 function getDistributedRowsForStage(){
+ if(!isAdminView)return[];
  const deptName=(me&&me.dept)||DEFAULT_DEPTS[0];
  const st=($("distStageSelect")&&$("distStageSelect").value)||"all";
  return codes
@@ -3332,6 +3368,7 @@ function getDistributedRowsForStage(){
   }));
 }
 function exportExamSeatsExcel(){
+ if(!isAdminView){alert("تصدير بيانات الطلبة متاح للأدمن الرئيسي فقط.");return}
  const deptName=(me&&me.dept)||DEFAULT_DEPTS[0];
  const st=($("distStageSelect")&&$("distStageSelect").value)||"all";
  const rows=getDistributedRowsForStage();
@@ -3347,6 +3384,7 @@ function exportExamSeatsExcel(){
  document.body.appendChild(a);a.click();a.remove();
 }
 function exportExamSeatsImage(){
+ if(!isAdminView){alert("تصدير بيانات الطلبة متاح للأدمن الرئيسي فقط.");return}
  const deptName=(me&&me.dept)||DEFAULT_DEPTS[0];
  const st=($("distStageSelect")&&$("distStageSelect").value)||"all";
  const rows=getDistributedRowsForStage();
@@ -3397,7 +3435,7 @@ function exportExamSeatsImage(){
  document.body.appendChild(a);a.click();a.remove();
 }
 async function assignSeatsAndRooms(){
- if(!me||!canManageDeptPerms(me))return;
+ if(!isAdminView){alert("توزيع القاعات وأرقام الجلوس متاح للأدمن الرئيسي فقط.");return}
  const deptName=me.dept||DEFAULT_DEPTS[0];
  const st=$("distStageSelect").value||"all";
  const startNum=Math.max(1,parseInt($("distStartNum").value)||101);
@@ -3439,7 +3477,7 @@ async function removeNotice(id){
  if(confirm("حذف هذا التبليغ؟"))await deleteDoc(doc(db,"notices",id)).catch(fail);
 }
 async function removeCode(id){if(!isAdminView){alert("حذف الطلاب متاح للأدمن الرئيسي فقط.");return}if(confirm("حذف هذا الرمز؟"))await deleteDoc(doc(db,"codes",id)).catch(fail)}
-async function resetCode(id){if(confirm("إعادة الرمز غير مستخدم؟"))await updateDoc(doc(db,"codes",id),{used:false,online:false,role:"student",seatNumber:deleteField(),examRoom:deleteField(),graduated:deleteField(),name:deleteField(),phone:deleteField(),usedAt:deleteField(),lastSeen:deleteField()}).catch(fail)}
+async function resetCode(id){if(!isAdminView){alert("هذا الإجراء متاح للأدمن الرئيسي فقط.");return}if(confirm("إعادة الرمز غير مستخدم؟"))await updateDoc(doc(db,"codes",id),{used:false,online:false,role:"student",seatNumber:deleteField(),examRoom:deleteField(),graduated:deleteField(),name:deleteField(),phone:deleteField(),usedAt:deleteField(),lastSeen:deleteField()}).catch(fail)}
 async function genCodes(){
  if(!activeDept){alert("اختر أو أنشئ قسماً أولاً.");return}
  const role=$("gRole").value,stage=role==="rapporteur"?"all":$("gStage").value,section=$("gSection").value,n=Math.min(200,Math.max(1,parseInt($("gCount").value)||0));
@@ -3455,7 +3493,7 @@ async function genCodes(){
   await batch.commit();
   const wa=normPhone($("waPhone").value);
   const txt="رمز الدخول لتطبيق ("+appTitle+") - "+activeDept+":\n"+created.join("\n")+"\n⚠️ لا تشارك الرمز مع أي شخص واحتفظ به للدخول بعد تسجيل الخروج.";
-  if(wa){window.open("https://wa.me/"+wa+"?text="+encodeURIComponent(txt),"_blank")}
+  if(wa){window.open("https://wa.me/"+wa+"?text="+encodeURIComponent(txt),"_blank","noopener,noreferrer")}
   else alert("تم إنشاء "+n+" رمز لقسم "+activeDept+".");
  }catch(e){fail()}
 }
@@ -3463,14 +3501,14 @@ function sendSingleCodeWhatsApp(codeId){
  const c=codes.find(x=>x.id===codeId);
  const msg="رمز الدخول الخاص بك لتطبيق ("+appTitle+"):\nالرمز: "+codeId+(c&&c.dept?"\nالقسم: "+c.dept:"")+"\n⚠️ لا تشارك الرمز مع أي شخص واحتفظ به للدخول إذا سجلت الخروج.";
  const wa=normPhone((c&&c.phone)||$("waPhone").value);
- window.open(wa?("https://wa.me/"+wa+"?text="+encodeURIComponent(msg)):("https://wa.me/?text="+encodeURIComponent(msg)),"_blank");
+ window.open(wa?("https://wa.me/"+wa+"?text="+encodeURIComponent(msg)):("https://wa.me/?text="+encodeURIComponent(msg)),"_blank","noopener,noreferrer");
 }
 function sendCodesWhatsApp(){
  const avail=codes.filter(c=>deptOf(c)===activeDept&&!c.used);
  if(!avail.length){alert("لا توجد رموز غير مستخدمة في هذا القسم.");return}
  const msg="رموز الدخول لتطبيق ("+appTitle+") - قسم ("+activeDept+"):\n"+avail.slice(0,25).map(c=>c.id+" ("+(c.stage==="all"?"كل المراحل":c.stage)+" - شعبة "+c.section+")").join("\n")+"\n⚠️ لا تشارك الرمز مع أي شخص واحتفظ به بعد تسجيل الخروج.";
  const wa=normPhone($("waPhone").value);
- window.open(wa?("https://wa.me/"+wa+"?text="+encodeURIComponent(msg)):("https://wa.me/?text="+encodeURIComponent(msg)),"_blank");
+ window.open(wa?("https://wa.me/"+wa+"?text="+encodeURIComponent(msg)):("https://wa.me/?text="+encodeURIComponent(msg)),"_blank","noopener,noreferrer");
 }
 function copyCodes(stage){
  const l=codes.filter(c=>deptOf(c)===activeDept&&c.stage===stage&&!c.used).sort((a,b)=>String(a.section||"").localeCompare(String(b.section||""),"ar"));
@@ -3561,7 +3599,8 @@ function renderStageExplorerHtml(scopeKey,deptName){
  if(!stList.length)return "";
  const activeSt=selectedStageTab[scopeKey]||stList[0];
  const activeSec=selectedSectionTab[scopeKey]||"all";
- const activeSub=selectedSubCardTab[scopeKey]||"notices";
+ let activeSub=selectedSubCardTab[scopeKey]||"notices";
+ if(scopeKey!=="admin"&&activeSub==="students")activeSub="notices";
  const isPageView=Boolean(stagePageOpen[scopeKey]);
 
  const PAL=[["#1e6273","#3a93a9"],["#0f766e","#22b3a6"],["#5b3df5","#8f78ff"],["#c2570c","#f59a4a"],["#b4235a","#ea5f8d"]];
@@ -3575,7 +3614,7 @@ function renderStageExplorerHtml(scopeKey,deptName){
   return `<div class="st-card ${st===activeSt?"active":""}" style="--c1:${c1};--c2:${c2}" onclick="selectStageForMgmt('${scopeKey}','${esc(st)}')">
    <span class="st-num">${i+1}</span>
    <b>${esc(st)}</b>
-   <div class="st-card-summary">ملخص ${esc(st)}: ${stuCnt} طالب · ${nCnt} تبليغ · ${subCnt} محاضرة · ${hwCnt} واجب · ${scCnt} حصة</div>
+   <div class="st-card-summary">ملخص ${esc(st)}: ${scopeKey==="admin"?`${stuCnt} طالب · `:""}${nCnt} تبليغ · ${subCnt} محاضرة · ${hwCnt} واجب · ${scCnt} حصة</div>
    <div class="st-stats"><span>📋 ${nCnt}</span><span>📚 ${subCnt}</span><span>📝 ${hwCnt}</span><span>🗓️ ${scCnt}</span></div>
    <button type="button" class="stage-open-btn" onclick="event.stopPropagation();openStageStandalonePage('${scopeKey}','${esc(st)}')">📄 صفحة المرحلة</button>
   </div>`;
@@ -3589,7 +3628,7 @@ function renderStageExplorerHtml(scopeKey,deptName){
  const secButtonsHtml=["all",...SECTIONS].map(sc=>{
   const label=sc==="all"?"كل الشعب":"شعبة "+sc;
   const cnt=deptStageStudents(deptName,activeSt,sc).length;
-  return `<button type="button" class="sec-pill-btn ${activeSec===sc?"on":""}" onclick="selectSectionForMgmt('${scopeKey}','${esc(sc)}')">${esc(label)} (${cnt})</button>`;
+  return `<button type="button" class="sec-pill-btn ${activeSec===sc?"on":""}" onclick="selectSectionForMgmt('${scopeKey}','${esc(sc)}')">${esc(label)}${scopeKey==="admin"?` (${cnt})`:""}</button>`;
  }).join("");
 
  const stNotices=deptStageNotices(deptName,activeSt,activeSec);
@@ -3633,20 +3672,21 @@ function renderStageExplorerHtml(scopeKey,deptName){
    const delBtn=canManageItem(me,sc)?`<button class="del inline-sm" onclick="deleteDocByCollection('schedules','${esc(sc.id)}')">حذف</button>`:"";
    return schedCardHtml(sc,{showDay:true,extra:target(sc),actions:editBtn+delBtn});
   }).join("")||empty("لا توجد حصص في جدول "+activeSt+(activeSec!=="all"?" · شعبة "+activeSec:"")+" لهذا القسم.");
- }else if(activeSub==="students"){
+ }else if(activeSub==="students"&&scopeKey==="admin"){
   const sq=window.__stuQ||"";
   panelHtml=`<div class="card" style="margin-bottom:10px"><label for="stuPanelSearch" style="margin-top:0">🔍 بحث بالاسم أو رقم الهاتف أو الرمز (يشمل غير المفعّلين)</label><input id="stuPanelSearch" value="${esc(sq)}" placeholder="مثال: علي كريم أو 077..." oninput="stuPanelSearchRun('${esc(deptName)}',this.value)"></div><div id="stuPanelSearchBox">${stuSearchResultsHtml(deptName,sq)}</div><div id="stuPanelList" ${sq.trim()?'class="hidden"':""}>`+(stStudents.length
    ?`<div class="card" style="padding:0;overflow:hidden">${stStudents.map(userRowHtml).join("")}</div>`
    :empty("لا يوجد طلاب مسجلون في "+activeSt+(activeSec!=="all"?" · شعبة "+activeSec:"")+" في هذا القسم."))+`</div>`;
  }
 
- const subDefs=[["notices","📋","التبليغات",stNotices.length,"#e3ecfb"],["lectures","📚","المحاضرات",stSubjects.length,"#dff3e8"],["homeworks","📝","الواجبات",stHomeworks.length,"#ede9fe"],["schedule","🗓️","الجدول",stSchedules.length,"#fdf0d9"],["students","👥","إدارة الطلاب",stStudents.length,"#fbe3e8"]];
+ const subDefs=[["notices","📋","التبليغات",stNotices.length,"#e3ecfb"],["lectures","📚","المحاضرات",stSubjects.length,"#dff3e8"],["homeworks","📝","الواجبات",stHomeworks.length,"#ede9fe"],["schedule","🗓️","الجدول",stSchedules.length,"#fdf0d9"]];
+ if(scopeKey==="admin")subDefs.push(["students","👥","إدارة الطلاب",stStudents.length,"#fbe3e8"]);
  const subHtml=subDefs.map(([k,ic,lb,n,bg])=>`<button type="button" class="sub4-card ${activeSub===k?"on":""}" onclick="selectSubCardForMgmt('${scopeKey}','${k}')"><span class="sub4-ico" style="background:${bg}">${ic}</span><b>${lb}</b><span class="sub4-cnt">${n}</span></button>`).join("");
  return `<div class="stage-standalone-page">
   <div class="stage-standalone-top">
    <div class="stage-standalone-title">
     <b>📄 صفحة ${esc(activeSt)} — ${esc(deptName)}</b>
-    <small>عرض مستقل للتبليغات والمحاضرات والجدول والطلاب</small>
+    <small>${scopeKey==="admin"?"عرض مستقل للتبليغات والمحاضرات والجدول والطلاب":"عرض مستقل للتبليغات والمحاضرات والجدول"}</small>
    </div>
    <button type="button" class="stage-back-btn" onclick="closeStageStandalonePage('${scopeKey}')">→ رجوع لكروت المراحل</button>
   </div>
@@ -3678,15 +3718,17 @@ function reactionsAndViewersHtml(n){
   return `<button type="button" class="react-btn ${active?"on":""}" onclick="toggleNoticeReaction('${esc(n.id)}','${em}')"><span>${em}</span><span>${arr.length}</span></button>`;
  }).join("");
 
- const viewsList=Array.isArray(n.views)?n.views:[];
- const viewersBtn=`<button type="button" class="viewers-btn" onclick="toggleViewersList('${esc(n.id)}')">👀 من شاهد (${viewsList.length})</button>`;
-
+ let viewersBtn="";
  let viewersPanel="";
- if(openViewersIds.has(n.id)){
-  const rows=viewsList.length
-   ?viewsList.map(v=>`<div class="viewer-row"><span><b>${esc(v.name||"مستخدم")}</b> <span class="meta">(${esc(v.role||"")})</span></span><span class="meta">${esc(v.time||"")}</span></div>`).join("")
-   :'<div class="meta">لا توجد مشاهدات مسجلة بعد.</div>';
-  viewersPanel=`<div class="viewers-box"><b>قائمة من شاهدوا التبليغ (${viewsList.length}):</b>${rows}</div>`;
+ if(isAdminView){
+  const viewsList=Array.isArray(n.views)?n.views:[];
+  viewersBtn=`<button type="button" class="viewers-btn" onclick="toggleViewersList('${esc(n.id)}')">👀 من شاهد (${viewsList.length})</button>`;
+  if(openViewersIds.has(n.id)){
+   const rows=viewsList.length
+    ?viewsList.map(v=>`<div class="viewer-row"><span><b>${esc(v.name||"مستخدم")}</b> <span class="meta">(${esc(v.role||"")})</span></span><span class="meta">${esc(v.time||"")}</span></div>`).join("")
+    :'<div class="meta">لا توجد مشاهدات مسجلة بعد.</div>';
+   viewersPanel=`<div class="viewers-box"><b>قائمة من شاهدوا التبليغ (${viewsList.length}):</b>${rows}</div>`;
+  }
  }
  return `<div class="react-bar">${emojiBtns}${viewersBtn}</div>${viewersPanel}`;
 }
@@ -3751,6 +3793,10 @@ const myNotices=()=>{
  if(canSeeFullDeptNotices(me)){
   const myDept=me.dept||DEFAULT_DEPTS[0];
   return notices.filter(n=>deptOf(n)===myDept);
+ }
+ if(canManageAll(me)){
+  const myDept=me.dept||DEFAULT_DEPTS[0];
+  return notices.filter(n=>deptOf(n)===myDept&&(n.channel!=="private_student"||n.targetStudentCode===me.code));
  }
  return notices.filter(n=>{
   if(n.channel==="private_student")return n.targetStudentCode===me.code;
@@ -4088,7 +4134,7 @@ function renderStudent(){
    const isOpen=expandedIds.has(n.id);
    const viewsCount=Array.isArray(n.views)?n.views.length:0;
    return `<div class="card notice ${n.priority||"normal"} ${isOpen?"open":""}">
-    <div>${n.priority==="important"?'<span class="tag imp">📌 مهم</span>':""}${n.author?`<span class="tag">${esc(n.author)}</span>`:""}<span class="tag view">👁️ ${viewsCount} مشاهدة</span></div>
+    <div>${n.priority==="important"?'<span class="tag imp">📌 مهم</span>':""}${n.author?`<span class="tag">${esc(n.author)}</span>`:""}${canSeeViewStats(me)?`<span class="tag view">👁️ ${viewsCount} مشاهدة</span>`:""}</div>
     <div class="notice-head-row">
      <h4 class="notice-title" onclick="toggleNoticeText('${esc(n.id)}')">${esc(n.title)}</h4>
      <button class="notice-open-btn" onclick="toggleNoticeText('${esc(n.id)}')">${isOpen?"إغلاق ▲":"فتح التبليغ ▼"}</button>
@@ -4225,13 +4271,19 @@ function renderAdmin(){
  }).join("");
 }
 
-function startNotices(){
+function startNotices(forceRestart=false){
+ if(forceRestart&&unsubN){unsubN();unsubN=null}
  if(unsubN)return;
  unsubN=onSnapshot(query(collection(db,"notices"),orderBy("createdAt","desc")),snap=>{
   notices=snap.docs.map(d=>{
    const x=d.data(),t=x.createdAt&&typeof x.createdAt.toDate==="function"?x.createdAt.toDate():new Date();
+   if(!isAdminView){
+    const isMinePriv=x.channel==="private_student"&&me&&me.code&&x.targetStudentCode===me.code;
+    if(x.channel==="private_student"&&!isMinePriv)return null;
+    return{id:d.id,...x,views:[],replies:isMinePriv?(Array.isArray(x.replies)?x.replies:[]):[],date:t.toLocaleString("ar-IQ"),day:t.toDateString()};
+   }
    return{id:d.id,...x,date:t.toLocaleString("ar-IQ"),day:t.toDateString()};
-  });
+  }).filter(Boolean);
   if(me){
    const mine=myNotices();
    const hasBrandNew=!firstSnap&&mine.some(n=>!knownIds.has(n.id));
@@ -4245,15 +4297,30 @@ function startNotices(){
   scheduleRenderStudent();if(isAdminView)renderAdmin();
  },()=>{unsubN=null;setTimeout(()=>{if(auth.currentUser)startNotices()},2000)});
 }
-function startCodes(){
+function startCodes(forceRestart=false){
+ if(forceRestart&&unsubC){unsubC();unsubC=null}
  if(unsubC)return;
- unsubC=onSnapshot(collection(db,"codes"),snap=>{
-  codes=snap.docs.map(d=>({id:d.id,...d.data()}));
-  syncMyFromCodes();
-  if(me&&currentStudentTab==="perms"&&canManageDeptPerms(me))renderDeptPermissions();
-  if(me&&canManageAll(me))scheduleRenderStudent();
-  if(isAdminView)renderAdmin();
- },()=>{unsubC=null});
+ if(isAdminView){
+  unsubC=onSnapshot(collection(db,"codes"),snap=>{
+   codes=snap.docs.map(d=>({id:d.id,...d.data()}));
+   renderAdmin();
+  },()=>{unsubC=null});
+  return;
+ }
+ if(me&&me.code){
+  unsubC=onSnapshot(doc(db,"codes",me.code),snap=>{
+   if(!snap.exists()||snap.data().used===false){
+    codes=[];
+    logout();
+    return;
+   }
+   codes=[{id:snap.id,...snap.data()}];
+   syncMyFromCodes();
+   if(canManageAll(me))scheduleRenderStudent();
+  },()=>{unsubC=null});
+ }else{
+  codes=[];
+ }
 }
 function startAcademicStreams(){
  if(!unsubSub)unsubSub=onSnapshot(collection(db,"subjects"),snap=>{
@@ -4268,10 +4335,11 @@ function startAcademicStreams(){
 }
 
 onAuthStateChanged(auth,async u=>{
- if(!u){if(unsubN){unsubN();unsubN=null}await signInAnonymously(auth).catch(()=>{});return}
- readyRes();startBrandSync();startAppBannerSync();startNotices();startCodes();startAcademicStreams();
- if(!u.isAnonymous){isAdminView=true;renderAdmin();aTab("new");show("admin")}
- else{isAdminView=false;if(me)enterStudentShell("home");else show("login")}
+ if(!u){if(unsubN){unsubN();unsubN=null}if(unsubC){unsubC();unsubC=null}await signInAnonymously(auth).catch(()=>{});return}
+ isAdminView=!u.isAnonymous;
+ readyRes();startBrandSync();startAppBannerSync();startNotices(true);startCodes(true);startAcademicStreams();
+ if(isAdminView){renderAdmin();aTab("new");show("admin")}
+ else{if(me)enterStudentShell("home");else show("login")}
 });
 
 function isAppInstalled(){
