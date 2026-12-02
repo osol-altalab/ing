@@ -1505,6 +1505,26 @@ function findMatchingUsers(queryText,restrictDept=""){
  });
 }
 
+function stuSearchResultsHtml(deptName,q){
+ q=String(q||"").trim();
+ if(!q)return "";
+ const list=findMatchingUsers(q,deptName);
+ if(!list.length)return `<div class="card meta">لم يتم العثور على أي سجل يطابق: "${esc(q)}" في قسم ${esc(deptName)}.</div>`;
+ const full=isAdminView||isDeptLeader(me);
+ return `<div class="card" style="border-right:4px solid var(--navy2)"><h3 style="margin-top:0">🔎 نتائج البحث (${list.length})</h3>`+list.map(u=>{
+  const stBadge=u.used?'<span class="tag ok">مفعّل</span>':'<span class="tag">غير مفعّل / بانتظار الرمز</span>';
+  const locTxt=`${u.stage==="all"?"كل المراحل":(u.stage||"-")} · ${u.section==="all"?"كل الشعب":("شعبة "+(u.section||"-"))}`;
+  const acts=full?`<button class="act" onclick="toggleInlineEditUser('${esc(u.id)}')">✏️ تعديل</button><button class="del" onclick="resetCode('${esc(u.id)}')">تفريغ</button>${isAdminView?`<button class="del" onclick="removeCode('${esc(u.id)}')">حذف</button>`:""}${inlineEditPanelHtml(u)}`:"";
+  return `<div class="stu" style="padding-left:0;padding-right:0"><div><b>${esc(u.name||"بدون اسم")}</b> <span class="tag rep">${esc(roleLabel(u.role))}</span> ${stBadge}<br><span class="meta">${esc(locTxt)}</span><br><span class="meta ltr" style="display:inline-block">+${esc(u.phone||"-")}</span> · <span class="meta ltr" style="display:inline-block">كود: ${esc(u.id)}</span></div>${acts}</div>`;
+ }).join("")+`</div>`;
+}
+function stuPanelSearchRun(deptName,v){
+ window.__stuQ=v;
+ const box=$("stuPanelSearchBox"),lst=$("stuPanelList");
+ if(box)box.innerHTML=stuSearchResultsHtml(deptName,v);
+ if(lst)lst.classList.toggle("hidden",Boolean(String(v||"").trim()));
+}
+
 function renderMatchedSearchCard(list,queryText){
  const q=String(queryText||"").trim();
  if(!q)return "";
@@ -3592,9 +3612,10 @@ function renderStageExplorerHtml(scopeKey,deptName){
    return schedCardHtml(sc,{showDay:true,extra:target(sc),actions:editBtn+delBtn});
   }).join("")||empty("لا توجد حصص في جدول "+activeSt+(activeSec!=="all"?" · شعبة "+activeSec:"")+" لهذا القسم.");
  }else if(activeSub==="students"){
-  panelHtml=stStudents.length
+  const sq=window.__stuQ||"";
+  panelHtml=`<div class="card" style="margin-bottom:10px"><label for="stuPanelSearch" style="margin-top:0">🔍 بحث بالاسم أو رقم الهاتف أو الرمز (يشمل غير المفعّلين)</label><input id="stuPanelSearch" value="${esc(sq)}" placeholder="مثال: علي كريم أو 077..." oninput="stuPanelSearchRun('${esc(deptName)}',this.value)"></div><div id="stuPanelSearchBox">${stuSearchResultsHtml(deptName,sq)}</div><div id="stuPanelList" ${sq.trim()?'class="hidden"':""}>`+(stStudents.length
    ?`<div class="card" style="padding:0;overflow:hidden">${stStudents.map(userRowHtml).join("")}</div>`
-   :empty("لا يوجد طلاب مسجلون في "+activeSt+(activeSec!=="all"?" · شعبة "+activeSec:"")+" في هذا القسم.");
+   :empty("لا يوجد طلاب مسجلون في "+activeSt+(activeSec!=="all"?" · شعبة "+activeSec:"")+" في هذا القسم."))+`</div>`;
  }
 
  const subDefs=[["notices","📋","التبليغات",stNotices.length,"#e3ecfb"],["lectures","📚","المحاضرات",stSubjects.length,"#dff3e8"],["homeworks","📝","الواجبات",stHomeworks.length,"#ede9fe"],["schedule","🗓️","الجدول",stSchedules.length,"#fdf0d9"],["students","👥","إدارة الطلاب",stStudents.length,"#fbe3e8"]];
@@ -4299,7 +4320,7 @@ async function removeAppBanner(){
  }catch(e){alert("تعذر حذف البنر.\n("+errMsg(e)+")")}
 }
 Object.assign(window,{saveAppBanner,removeAppBanner,toggleAppBanner});
-Object.assign(window,{show,switchAuthMode,toggleSecretVisibility,requestWhatsAppCode,completeRegistration,directCodeLogin,adminLogin,logout,sTab,aTab,setFilter,onLoginDeptChange,onDeptChange,toggleStageForRole,toggleHomeSchedule,addNewDept,renameActiveDept,deleteActiveDept,saveActiveDeptLogo,saveDeptLogoFromManager,changeUserRole,assignSubjectToTeacher,toggleInlineEditUser,saveSingleStudentField,promoteStageStudents,addExamRoomItem,assignSeatsAndRooms,exportExamSeatsExcel,exportExamSeatsImage,startPrivateNoticeForStudent,publish,editAdminNotice,resetAdmForm,repPublish,editRepNotice,resetRepForm,removeNoticeAttachment,removeSubjectFile,editSubjectItem,resetSubjectForm,editHomeworkItem,resetHomeworkForm,editScheduleItem,resetScheduleForm,saveAdminSubject,editAdminSubject,resetAdminSubjectForm,saveAdminHomework,editAdminHomework,resetAdminHomeworkForm,saveAdminSchedule,editAdminSchedule,resetAdminScheduleForm,addSubjectItem,attachFileToSubject,addSubjectNoticeItem,openSubjectDetail,closeSubjectDetail,openSubjectFile,addHomeworkItem,addScheduleItem,selectScheduleDay,deleteDocByCollection,removeNotice,removeCode,resetCode,genCodes,sendSingleCodeWhatsApp,sendCodesWhatsApp,copyCodes,saveBrandSettings,resetLoginBannerImage,updateStudentPhoto,installApp,toggleBell,toggleSound,openAttachment,clearLocalFiles,toggleNoticeText,renderDeptPermissions,selectStageForMgmt,openStageStandalonePage,closeStageStandalonePage,selectSectionForMgmt,selectSubCardForMgmt,submitPrivateReply,toggleNoticeReaction,toggleViewersList});
+Object.assign(window,{stuPanelSearchRun,show,switchAuthMode,toggleSecretVisibility,requestWhatsAppCode,completeRegistration,directCodeLogin,adminLogin,logout,sTab,aTab,setFilter,onLoginDeptChange,onDeptChange,toggleStageForRole,toggleHomeSchedule,addNewDept,renameActiveDept,deleteActiveDept,saveActiveDeptLogo,saveDeptLogoFromManager,changeUserRole,assignSubjectToTeacher,toggleInlineEditUser,saveSingleStudentField,promoteStageStudents,addExamRoomItem,assignSeatsAndRooms,exportExamSeatsExcel,exportExamSeatsImage,startPrivateNoticeForStudent,publish,editAdminNotice,resetAdmForm,repPublish,editRepNotice,resetRepForm,removeNoticeAttachment,removeSubjectFile,editSubjectItem,resetSubjectForm,editHomeworkItem,resetHomeworkForm,editScheduleItem,resetScheduleForm,saveAdminSubject,editAdminSubject,resetAdminSubjectForm,saveAdminHomework,editAdminHomework,resetAdminHomeworkForm,saveAdminSchedule,editAdminSchedule,resetAdminScheduleForm,addSubjectItem,attachFileToSubject,addSubjectNoticeItem,openSubjectDetail,closeSubjectDetail,openSubjectFile,addHomeworkItem,addScheduleItem,selectScheduleDay,deleteDocByCollection,removeNotice,removeCode,resetCode,genCodes,sendSingleCodeWhatsApp,sendCodesWhatsApp,copyCodes,saveBrandSettings,resetLoginBannerImage,updateStudentPhoto,installApp,toggleBell,toggleSound,openAttachment,clearLocalFiles,toggleNoticeText,renderDeptPermissions,selectStageForMgmt,openStageStandalonePage,closeStageStandalonePage,selectSectionForMgmt,selectSubCardForMgmt,submitPrivateReply,toggleNoticeReaction,toggleViewersList});
 </script>
 <script>
 (function(){
