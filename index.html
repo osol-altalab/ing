@@ -2472,7 +2472,8 @@ function authErrMsg(e){
  if(c==="auth/too-many-requests")return "محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.";
  if(c==="auth/network-request-failed")return "تعذر الاتصال بالإنترنت.";
  if(c==="auth/operation-not-allowed")return "تسجيل الدخول بالبريد وكلمة المرور غير مفعّل في Firebase.";
- return "تعذر إتمام العملية.";
+ if(c==="permission-denied"||c==="firestore/permission-denied")return "رُفض الطلب من قواعد Firestore (permission-denied). تأكد أنك نشرت firestore.rules الجديدة بعد وضع ADMIN_UID. ["+c+"]";
+ return "تعذر إتمام العملية. ["+(c||(e&&e.message)||"unknown")+"]";
 }
 /* يدخل بالحساب المولَّد من الهاتف؛ وإن لم يوجد ينشئه. يرجع true إذا أُنشئ حساب جديد */
 async function signInOrCreate(phone,code){
@@ -2720,7 +2721,7 @@ function enterStudentShell(initialTab="home"){
 
 async function adminLogin(){
  try{await signInWithEmailAndPassword(auth,$("adminEmail").value.trim(),$("adminPassword").value);$("aErr").textContent="";$("adminPassword").value=""}
- catch(e){$("aErr").textContent="البريد أو كلمة المرور غير صحيحة."}
+ catch(e){$("aErr").textContent="البريد أو كلمة المرور غير صحيحة. ["+((e&&e.code)||"unknown")+"]"}
 }
 
 function sTab(t){
