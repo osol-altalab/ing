@@ -861,6 +861,18 @@ summary::-webkit-details-marker{display:none}
 
   <div id="sSubjects" class="hidden">
    <div id="subjectsListView">
+    <div id="teacherMySubjectsCard" class="card hidden" style="margin-bottom:12px">
+     <h3>📚 موادي (المواد المسؤول عنها)</h3>
+     <p class="meta" style="margin-top:0">أضف موادك بنفسك؛ تظهر لك وحدك في جدولك، وتظهر محاضراتها لمدير القسم والمقرر والطلبة فقط.</p>
+     <label for="tmName">اسم المادة</label>
+     <input id="tmName" placeholder="أدخل اسم المادة">
+     <div class="row">
+      <div><label for="tmStage">المرحلة</label><select id="tmStage"></select></div>
+      <div><label for="tmSection">الشعبة</label><select id="tmSection"></select></div>
+     </div>
+     <button onclick="addTeacherOwnSubject()">➕ إضافة المادة إلى حسابي</button>
+     <div id="teacherMySubjectsList" style="margin-top:10px"></div>
+    </div>
     <div class="card" style="padding:10px 12px">
      <input id="subjSearch" placeholder="🔍 ابحث باسم المحاضرة / المادة أو التدريسي..." oninput="renderSubjects()">
     </div>
@@ -924,8 +936,10 @@ summary::-webkit-details-marker{display:none}
      <div><label for="scTimeFrom">من الساعة</label><input id="scTimeFrom" type="time" value="08:30"></div>
      <div><label for="scTimeTo">إلى الساعة</label><input id="scTimeTo" type="time" value="10:30"></div>
     </div>
-    <label for="scSubject">اسم المادة</label>
+    <label for="scSubject" id="scSubjectLbl">اسم المادة</label>
     <input id="scSubject" placeholder="أدخل اسم المادة">
+    <select id="scSubjectSel" class="hidden"></select>
+    <div id="scTeacherHint" class="meta hidden" style="margin-top:6px"></div>
     <div class="row">
      <div><label for="scTeacher">التدريسي</label><input id="scTeacher" placeholder="أدخل اسم التدريسي"></div>
      <div><label for="scRoom">القاعة / المختبر</label><input id="scRoom" placeholder="أدخل اسم أو رقم القاعة"></div>
@@ -1763,13 +1777,13 @@ function refreshStageSelects(){
 }
 function refreshAcademicStageSelects(deptName){
  const stList=stagesForDept(deptName||DEFAULT_DEPTS[0]);
- ["subStage","scStage","promoStageSelect","distStageSelect"].forEach(id=>{
+ ["subStage","scStage","tmStage","promoStageSelect","distStageSelect"].forEach(id=>{
   if(!$(id))return;
   const prev=$(id).value;
   fill(id,stList,id==="promoStageSelect"?'':'<option value="all">كل المراحل</option>');
   if(prev&&[...$(id).options].some(o=>o.value===prev))$(id).value=prev;
  });
- ["subSection","scSection","promoSectionSelect"].forEach(id=>{
+ ["subSection","scSection","tmSection","promoSectionSelect"].forEach(id=>{
   if(!$(id))return;
   const prev=$(id).value;
   fill(id,SECTIONS,'<option value="all">كل الشعب</option>');
@@ -2583,7 +2597,7 @@ function applyStudentHeaderAndPermissions(){
   const assigned=assignedSubjectsForUser(me);
   if(assigned.length){
    $("subjFormHeading").textContent="➕ نشر محاضرة أو واجب للمواد المربوطة بك ("+assigned.length+")";
-   if($("subTargetRow"))$("subTargetRow").classList.add("hidden");
+   if($("subTargetRow"))$("subTargetRow").classList.remove("hidden");
   }else{
    $("subjFormHeading").textContent="➕ إضافة محاضرة / مادة أو واجب";
    if($("subTargetRow"))$("subTargetRow").classList.remove("hidden");
@@ -2858,8 +2872,8 @@ async function addSubjectItem(){
  const deptName=isAdminView?activeDept:(me.dept||DEFAULT_DEPTS[0]);
  const isTeacher=!isAdminView&&me&&me.role==="teacher";
  const isRepUploader=!isAdminView&&me&&me.role==="rep";
- const stage=isTeacher?(me.stage||"all"):($("subStage").value||"all");
- const section=(isTeacher||isRepUploader)?"all":($("subSection").value||"all");
+ const stage=$("subStage").value||(isTeacher?(me.stage||"all"):"all");
+ const section=isRepUploader?"all":($("subSection").value||"all");
  if(!name){alert("أدخل اسم المادة أو المحاضرة.");return}
  try{
   const att=await readAttachment("subFile");
@@ -3037,6 +3051,7 @@ function editScheduleItem(scId){
  $("scTimeFrom").value=sc.timeFrom||"08:30";
  $("scTimeTo").value=sc.timeTo||"10:30";
  $("scSubject").value=sc.subject||"";
+ if(isTeacherView()&&$("scSubjectSel")){prepareTeacherScheduleForm();const m=teacherOwnSubjects().find(x=>x.id===sc.subjectId||tNorm(x.name)===tNorm(sc.subject));if(m)$("scSubjectSel").value=m.id}
  $("scTeacher").value=sc.teacher||"";
  $("scRoom").value=sc.room||"";
  if($("scStage")&&[...$("scStage").options].some(o=>o.value===sc.stage))$("scStage").value=sc.stage;
@@ -3053,25 +3068,32 @@ async function addScheduleItem(){
  const timeFrom=($("scTimeFrom")&&$("scTimeFrom").value.trim())||"";
  const timeTo=($("scTimeTo")&&$("scTimeTo").value.trim())||"";
  const time=formatTimeRange(timeFrom,timeTo,"08:30 - 10:30");
- const subject=$("scSubject").value.trim();
- const teacher=$("scTeacher").value.trim()||(me?authorDisplay(me):"التدريسي");
+ let subject=$("scSubject").value.trim();
+ let teacher=$("scTeacher").value.trim()||(me?authorDisplay(me):"التدريسي");
  const room=$("scRoom").value.trim()||"قاعة القسم";
  const deptName=isAdminView?activeDept:(me.dept||DEFAULT_DEPTS[0]);
- const stage=$("scStage").value||"all";
+ let stage=$("scStage").value||"all";
  const isRepUploader=!isAdminView&&me&&me.role==="rep";
- const section=isRepUploader?"all":($("scSection").value||"all");
+ let section=isRepUploader?"all":($("scSection").value||"all");
+ let subjectId="";
+ if(isTeacherView()){
+  const own=teacherOwnSubjects().find(x=>x.id===($("scSubjectSel")&&$("scSubjectSel").value));
+  if(!own){alert("اختر مادة من موادك أولاً.");return}
+  subject=own.name;subjectId=own.id;stage=own.stage||"all";section=own.section||"all";
+  teacher=(me.name||"").trim()||authorDisplay(me);
+ }
  if(!subject){alert("أدخل اسم المادة للحصة.");return}
  try{
   if(editId){
    const existing=schedules.find(x=>x.id===editId);
    if(!existing||!canManageItem(me,existing)){alert("لا تملك صلاحية تعديل هذه الحصة.");return}
-   await updateDoc(doc(db,"schedules",editId),{day,time,timeFrom,timeTo,subject,teacher,room,stage,section});
+   await updateDoc(doc(db,"schedules",editId),Object.assign({day,time,timeFrom,timeTo,subject,teacher,room,stage,section},subjectId?{subjectId}:{}));
    resetScheduleForm();
    alert("تم تحديث الحصة بنجاح.");
    return;
   }
   await addDoc(collection(db,"schedules"),{
-   day,time,timeFrom,timeTo,subject,teacher,room,dept:deptName,stage,section,
+   day,time,timeFrom,timeTo,subject,subjectId,teacher,room,dept:deptName,stage,section,
    authorRole:isAdminView?"admin":(me.role||"student"),
    authorCode:(me&&me.code)||"ADMIN",
    createdAt:serverTimestamp()
@@ -3480,7 +3502,7 @@ const matchesScope=item=>{
  return sameStage(iStage,myStage)&&(byStaffForAll||byLeaderForAll||iSec==="all"||mySec==="all"||iSec===mySec);
 };
 
-const mySchedules=()=>schedules.filter(matchesScope);
+const mySchedules=()=>isTeacherView()?schedules.filter(teacherScheduleMatch):schedules.filter(matchesScope);
 
 function matchesStageAndSection(itemStage,itemSec,stageName,secName){
  const stOk=!itemStage||itemStage==="all"||itemStage===stageName;
@@ -3735,8 +3757,32 @@ const myNotices=()=>{
   return matchesScope(n);
  });
 };
-const mySubjects=()=>subjects.filter(matchesScope);
-const myHomeworks=()=>homeworks.filter(matchesScope);
+const isTeacherView=()=>Boolean(!isAdminView&&me&&(me.role||"student")==="teacher");
+const tNorm=v=>String(v||"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/\s+/g,"").trim().toLowerCase();
+/* المواد المسؤول عنها الأستاذ فقط: المربوطة به أو التي أضافها بنفسه */
+const teacherOwnSubjects=()=>isTeacherView()?assignedSubjectsForUser(me):[];
+const teacherOwnsItem=item=>{
+ if(!item||!me)return false;
+ const code=String(me.code||"").trim().toUpperCase();
+ if(String(item.authorCode||"").toUpperCase()===code)return true;
+ const list=Array.isArray(item.assignedTeachers)?item.assignedTeachers:[];
+ if(list.includes(code)||item.assignedTeacherCode===code)return true;
+ return false;
+};
+const mySubjects=()=>isTeacherView()?teacherOwnSubjects():subjects.filter(matchesScope);
+const myHomeworks=()=>{
+ if(!isTeacherView())return homeworks.filter(matchesScope);
+ const ids=new Set(teacherOwnSubjects().map(x=>x.id));
+ return homeworks.filter(h=>(deptOf(h)===(me.dept||DEFAULT_DEPTS[0]))&&(teacherOwnsItem(h)||(h.subjectId&&ids.has(h.subjectId))));
+};
+const teacherScheduleMatch=sc=>{
+ if(!sc||(deptOf(sc)!==(me.dept||DEFAULT_DEPTS[0])))return false;
+ if(teacherOwnsItem(sc))return true;
+ const own=teacherOwnSubjects();
+ if(sc.subjectId&&own.some(x=>x.id===sc.subjectId))return true;
+ const n=tNorm(sc.subject);
+ return Boolean(n)&&own.some(x=>tNorm(x.name)===n&&sameStage(sc.stage,x.stage));
+};
 
 function onlineUsersHtml(deptName){
  const online=codes.filter(c=>deptOf(c)===deptName&&isUserOnline(c));
@@ -3755,8 +3801,39 @@ function onlineUsersHtml(deptName){
  return html||'<span class="meta">لا يوجد متصلون حالياً.</span>';
 }
 
+async function addTeacherOwnSubject(){
+ if(!isTeacherView())return;
+ const name=($("tmName").value||"").trim();
+ if(!name){alert("أدخل اسم المادة.");return}
+ const stage=$("tmStage").value||"all";
+ const section=$("tmSection").value||"all";
+ const dup=teacherOwnSubjects().some(x=>tNorm(x.name)===tNorm(name)&&sameStage(x.stage,stage)&&(x.section||"all")===section);
+ if(dup){alert("هذه المادة مضافة لحسابك مسبقاً.");return}
+ try{
+  await authReady;
+  await addDoc(collection(db,"subjects"),{
+   name,teacher:(me.name||"").trim()||authorDisplay(me),dept:me.dept||DEFAULT_DEPTS[0],stage,section,
+   authorRole:"teacher",authorCode:me.code,
+   assignedTeachers:[me.code],assignedTeacherCode:me.code,
+   files:[],subjectNotices:[],createdAt:serverTimestamp()
+  });
+  $("tmName").value="";
+  alert("تمت إضافة المادة إلى حسابك.");
+ }catch(e){console.error(e);alert("تعذر إضافة المادة.\n("+errMsg(e)+")")}
+}
+function renderTeacherMySubjects(){
+ const card=$("teacherMySubjectsCard");
+ if(!card)return;
+ const on=isTeacherView();
+ card.classList.toggle("hidden",!on);
+ if(!on)return;
+ const list=teacherOwnSubjects();
+ $("teacherMySubjectsList").innerHTML=list.map(s=>`<div class="stu"><div><b>📘 ${esc(s.name)}</b><br><span class="meta">${esc(target(s))}</span></div><button class="del inline-sm" onclick="deleteDocByCollection('subjects','${esc(s.id)}')">حذف</button></div>`).join("")||'<div class="meta">لم تضف أي مادة بعد. أضف موادك لتظهر في جدولك.</div>';
+}
+
 function renderSubjects(){
  if(!me)return;
+ renderTeacherMySubjects();
  const q=($("subjSearch")&&$("subjSearch").value.trim().toLowerCase())||"";
  const subs=mySubjects().filter(s=>!q||String(s.name||"").toLowerCase().includes(q)||String(s.teacher||"").toLowerCase().includes(q));
  const hws=myHomeworks();
@@ -3864,8 +3941,25 @@ function closeSubjectDetail(){
  $("subjectsListView").classList.remove("hidden");
 }
 
+function prepareTeacherScheduleForm(){
+ const sel=$("scSubjectSel"),inp=$("scSubject"),hint=$("scTeacherHint");
+ if(!sel||!inp)return;
+ const on=isTeacherView();
+ sel.classList.toggle("hidden",!on);
+ inp.classList.toggle("hidden",on);
+ if($("scTeacher"))$("scTeacher").parentElement.classList.toggle("hidden",on);
+ if($("scStage"))$("scStage").closest(".row").classList.toggle("hidden",on);
+ if(hint)hint.classList.toggle("hidden",!on);
+ if(!on)return;
+ const prev=sel.value;
+ const own=teacherOwnSubjects();
+ sel.innerHTML=own.length?own.map(x=>`<option value="${esc(x.id)}">${esc(x.name)} — ${esc(target(x))}</option>`).join(""):'<option value="">— لا توجد مواد، أضف مادة من تبويب المحاضرات —</option>';
+ if(prev&&own.some(x=>x.id===prev))sel.value=prev;
+ if(hint)hint.textContent=own.length?"يمكنك إضافة حصص لموادك فقط، وتظهر حصصك وحدك في جدولك.":"أضف موادك أولاً من تبويب المحاضرات (موادي).";
+}
 function renderSchedule(){
  if(!me)return;
+ prepareTeacherScheduleForm();
  if($("schedDaysChips")){
   $("schedDaysChips").innerHTML=DAYS.map(d=>`<button class="${selectedDay===d?"on":""}" onclick="selectScheduleDay('${esc(d)}')">${esc(d)}</button>`).join("");
  }
@@ -4320,7 +4414,7 @@ async function removeAppBanner(){
  }catch(e){alert("تعذر حذف البنر.\n("+errMsg(e)+")")}
 }
 Object.assign(window,{saveAppBanner,removeAppBanner,toggleAppBanner});
-Object.assign(window,{stuPanelSearchRun,show,switchAuthMode,toggleSecretVisibility,requestWhatsAppCode,completeRegistration,directCodeLogin,adminLogin,logout,sTab,aTab,setFilter,onLoginDeptChange,onDeptChange,toggleStageForRole,toggleHomeSchedule,addNewDept,renameActiveDept,deleteActiveDept,saveActiveDeptLogo,saveDeptLogoFromManager,changeUserRole,assignSubjectToTeacher,toggleInlineEditUser,saveSingleStudentField,promoteStageStudents,addExamRoomItem,assignSeatsAndRooms,exportExamSeatsExcel,exportExamSeatsImage,startPrivateNoticeForStudent,publish,editAdminNotice,resetAdmForm,repPublish,editRepNotice,resetRepForm,removeNoticeAttachment,removeSubjectFile,editSubjectItem,resetSubjectForm,editHomeworkItem,resetHomeworkForm,editScheduleItem,resetScheduleForm,saveAdminSubject,editAdminSubject,resetAdminSubjectForm,saveAdminHomework,editAdminHomework,resetAdminHomeworkForm,saveAdminSchedule,editAdminSchedule,resetAdminScheduleForm,addSubjectItem,attachFileToSubject,addSubjectNoticeItem,openSubjectDetail,closeSubjectDetail,openSubjectFile,addHomeworkItem,addScheduleItem,selectScheduleDay,deleteDocByCollection,removeNotice,removeCode,resetCode,genCodes,sendSingleCodeWhatsApp,sendCodesWhatsApp,copyCodes,saveBrandSettings,resetLoginBannerImage,updateStudentPhoto,installApp,toggleBell,toggleSound,openAttachment,clearLocalFiles,toggleNoticeText,renderDeptPermissions,selectStageForMgmt,openStageStandalonePage,closeStageStandalonePage,selectSectionForMgmt,selectSubCardForMgmt,submitPrivateReply,toggleNoticeReaction,toggleViewersList});
+Object.assign(window,{stuPanelSearchRun,show,switchAuthMode,toggleSecretVisibility,requestWhatsAppCode,completeRegistration,directCodeLogin,adminLogin,logout,sTab,aTab,setFilter,onLoginDeptChange,onDeptChange,toggleStageForRole,toggleHomeSchedule,addNewDept,renameActiveDept,deleteActiveDept,saveActiveDeptLogo,saveDeptLogoFromManager,changeUserRole,assignSubjectToTeacher,addTeacherOwnSubject,toggleInlineEditUser,saveSingleStudentField,promoteStageStudents,addExamRoomItem,assignSeatsAndRooms,exportExamSeatsExcel,exportExamSeatsImage,startPrivateNoticeForStudent,publish,editAdminNotice,resetAdmForm,repPublish,editRepNotice,resetRepForm,removeNoticeAttachment,removeSubjectFile,editSubjectItem,resetSubjectForm,editHomeworkItem,resetHomeworkForm,editScheduleItem,resetScheduleForm,saveAdminSubject,editAdminSubject,resetAdminSubjectForm,saveAdminHomework,editAdminHomework,resetAdminHomeworkForm,saveAdminSchedule,editAdminSchedule,resetAdminScheduleForm,addSubjectItem,attachFileToSubject,addSubjectNoticeItem,openSubjectDetail,closeSubjectDetail,openSubjectFile,addHomeworkItem,addScheduleItem,selectScheduleDay,deleteDocByCollection,removeNotice,removeCode,resetCode,genCodes,sendSingleCodeWhatsApp,sendCodesWhatsApp,copyCodes,saveBrandSettings,resetLoginBannerImage,updateStudentPhoto,installApp,toggleBell,toggleSound,openAttachment,clearLocalFiles,toggleNoticeText,renderDeptPermissions,selectStageForMgmt,openStageStandalonePage,closeStageStandalonePage,selectSectionForMgmt,selectSubCardForMgmt,submitPrivateReply,toggleNoticeReaction,toggleViewersList});
 </script>
 <script>
 (function(){
