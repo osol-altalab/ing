@@ -528,6 +528,57 @@ summary::-webkit-details-marker{display:none}
 #admin button.sub4-card.on:not(.sec):not(.del):not(.act),#admin button.sub4-card.on:not(.sec):not(.del):not(.act):hover{background:linear-gradient(150deg,#1e6273,#144654);color:#fff}
 #admin button.stage-open-btn:not(.sec):not(.del):not(.act),#admin button.stage-open-btn:not(.sec):not(.del):not(.act):hover{background:var(--soft);color:var(--navy2);width:100%;margin-top:8px;padding:8px 10px;border-radius:12px}
 #admin button.stage-back-btn:not(.sec):not(.del):not(.act),#admin button.stage-back-btn:not(.sec):not(.del):not(.act):hover{background:var(--soft);color:var(--navy2);width:auto;padding:8px 14px;border-radius:12px}
+
+/* ===== لمسة أناقة: واجهة الطالب والأستاذ + الدفتر ===== */
+#student .top{background:linear-gradient(120deg,var(--navy2),var(--navy) 55%,var(--teal));backdrop-filter:blur(8px)}
+#student .hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#0f3a47,var(--navy) 55%,#37a3ba);box-shadow:0 14px 30px rgba(20,70,84,.28)}
+#student .hero::before,#student .hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.09)}
+#student .hero::before{width:150px;height:150px;top:-50px;inset-inline-start:-40px}
+#student .hero::after{width:90px;height:90px;bottom:-30px;inset-inline-end:20px;background:rgba(216,155,40,.25)}
+#student .hero>*{position:relative;z-index:1}
+#student .stat{border:0;box-shadow:0 6px 16px rgba(20,70,84,.08);transition:transform .15s,box-shadow .15s}
+#student .stat:active{transform:scale(.96)}
+#student .card{border:0;box-shadow:0 8px 22px rgba(20,70,84,.07)}
+#student .nav{border-top:0;border-radius:20px 20px 0 0;box-shadow:0 -8px 28px rgba(20,70,84,.14)}
+#student .nav button{font-size:10px;transition:.15s}
+#student .nav button.on{color:var(--navy2);transform:translateY(-2px)}
+#student .nav button.on svg{background:var(--soft);border-radius:12px;padding:3px;box-sizing:content-box}
+#student .page>div{animation:fadeUp .35s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.notes-card{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#fff7e0,#fff);border:1px solid #f1deaa;border-radius:18px;padding:14px;margin-bottom:14px;cursor:pointer;box-shadow:0 6px 16px rgba(216,155,40,.14)}
+.notes-card .ni{font-size:28px}.notes-card b{display:block;color:var(--navy2)}.notes-card span{font-size:12px;color:var(--mute)}
+.nt-tools{display:flex;gap:8px;margin-bottom:10px}.nt-tools input{margin:0}
+.nt-chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.nt-chips button{width:auto;margin:0;padding:6px 12px;font-size:12px;border-radius:99px;background:var(--soft);color:var(--navy2);box-shadow:none}
+.nt-chips button.on{background:var(--navy);color:#fff}
+.nt-colors{display:flex;gap:8px;margin:8px 0}
+.nt-colors i{width:28px;height:28px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer}
+.nt-colors i.on{box-shadow:0 0 0 2px var(--navy)}
+.nt-item{border-radius:16px;padding:12px 14px;margin-bottom:10px;box-shadow:0 4px 12px rgba(0,0,0,.06);border:1px solid rgba(0,0,0,.05)}
+.nt-item h4{margin:0 0 4px;font-size:14.5px;display:flex;gap:6px;align-items:center}
+.nt-item p{margin:0;font-size:13px;white-space:pre-wrap;line-height:1.7}
+.nt-item.done h4,.nt-item.done p{text-decoration:line-through;opacity:.55}
+.nt-item .nt-act{display:flex;gap:6px;margin-top:8px;align-items:center}
+.nt-item .nt-act button{width:auto;margin:0;padding:4px 10px;font-size:12px;background:rgba(255,255,255,.7);color:var(--navy2);box-shadow:none}
+.nt-item .nt-act small{margin-inline-start:auto;color:var(--mute);font-size:11px}
+
+/* ===== كروت الجداول الجديدة (ملوّنة حسب المرحلة) ===== */
+.sc-card{position:relative;background:#fff;border:1px solid var(--line);border-inline-start:6px solid var(--sc,#64748b);border-radius:16px;padding:12px 14px;margin-bottom:10px;box-shadow:0 6px 16px rgba(20,70,84,.07)}
+.sc-top{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.sc-time,.sc-day,.sc-st{font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.sc-time{background:var(--sc,#64748b);color:#fff}
+.sc-day{background:#eef3f5;color:var(--navy2)}
+.sc-st{background:#fff;color:var(--sc,#64748b);border:1px solid var(--sc,#64748b)}
+.sc-name{font-size:16px;font-weight:800;color:var(--ink);line-height:1.5;margin-bottom:6px;white-space:normal;word-break:break-word}
+.sc-meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--mute)}
+.sc-acts{display:flex;gap:8px;margin-top:10px;padding-top:9px;border-top:1px dashed var(--line)}
+.sc-acts button{width:auto!important;margin:0!important;padding:5px 14px!important;font-size:12px!important;border-radius:9px!important}
+.sc-group{margin-bottom:14px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#fafcfd}
+.sc-group>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--sc);color:#fff;font-weight:800;font-size:14.5px}
+.sc-group>summary::-webkit-details-marker{display:none}
+.sc-group>summary .cnt{background:rgba(255,255,255,.25);border-radius:999px;padding:2px 10px;font-size:12px}
+.sc-group .sc-body{padding:10px}
+.sc-daytitle{font-size:12.5px;font-weight:800;color:var(--sc);margin:8px 2px 6px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -745,6 +796,7 @@ summary::-webkit-details-marker{display:none}
     <div class="stat" onclick="sTab('subjects')"><div class="ico g">📝</div><b id="stHw">0</b><span>الواجبات</span></div>
     <div class="stat" onclick="sTab('schedule')"><div class="ico v">🗓️</div><b id="stSched">0</b><span>الجداول</span></div>
    </div>
+   <div class="notes-card" onclick="sTab('notes')"><div class="ni">📓</div><div><b>دفتري</b><span id="notesHomeInfo">ملاحظاتك ومهامك الخاصة</span></div></div>
 
    <div id="staffStageExplorer" class="mgmt-stage-box hidden"></div>
 
@@ -948,6 +1000,22 @@ summary::-webkit-details-marker{display:none}
    <div id="deptPermList"></div>
   </div>
 
+  <div id="sNotes" class="hidden">
+   <div class="card">
+    <h3 style="margin-top:0">📓 دفتري</h3>
+    <p class="meta">ملاحظاتك ومهامك خاصة بك، محفوظة على هاتفك فقط ولا يراها أحد.</p>
+    <input id="ntId" type="hidden">
+    <input id="ntTitle" placeholder="العنوان (مثال: محاضرة الفيزياء)">
+    <textarea id="ntBody" rows="4" placeholder="اكتب ملاحظتك أو مهمتك..."></textarea>
+    <div class="nt-colors" id="ntColors"></div>
+    <label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input id="ntTask" type="checkbox" style="width:auto;margin:0"> هذه مهمة (يمكن تأشيرها عند الإنجاز)</label>
+    <button id="ntSaveBtn" onclick="notesSave()">حفظ في الدفتر</button>
+    <button id="ntCancelBtn" class="sec hidden" onclick="notesReset()">إلغاء التعديل</button>
+   </div>
+   <div class="nt-tools"><input id="ntSearch" placeholder="🔍 ابحث في دفترك" oninput="notesRender()"></div>
+   <div class="nt-chips" id="ntChips"></div>
+   <div id="ntList"></div>
+  </div>
   <div id="sAccount" class="hidden">
    <div class="card">
     <img id="accStudentImg" class="acc-avatar" src="icon-192.png" alt="صورة المستخدم">
@@ -977,6 +1045,7 @@ summary::-webkit-details-marker{display:none}
   <button id="nSchedule" onclick="sTab('schedule')"><svg class="i"><use href="#s-cal"/></svg>الجدول</button>
   <button id="nRep" class="hidden" onclick="sTab('rep')"><svg class="i"><use href="#s-pen"/></svg>النشر</button>
   <button id="nPerms" class="hidden" onclick="sTab('perms')"><svg class="i"><use href="#s-users"/></svg>القسم</button>
+  <button id="nNotes" onclick="sTab('notes')"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 3v18M12 8h4M12 12h4"/></svg>دفتري</button>
   <button id="nAccount" onclick="sTab('account')"><svg class="i"><use href="#s-user"/></svg>حسابي</button>
  </nav>
 </section>
@@ -2095,6 +2164,26 @@ async function submitPrivateReply(noticeId,senderSide){
 }
 
 const MAX_FILE_BYTES=10*1024*1024;
+function stageColor(st){
+ const t=String(st||"");
+ if(t.includes("الأولى"))return "#2b859c";
+ if(t.includes("الثانية"))return "#16a34a";
+ if(t.includes("الثالثة"))return "#6d28d9";
+ if(t.includes("الرابعة"))return "#d97706";
+ if(t.includes("الخامسة"))return "#db2777";
+ return "#64748b";
+}
+function stageRank(st){const i=["الأولى","الثانية","الثالثة","الرابعة","الخامسة"].findIndex(x=>String(st||"").includes(x));return i<0?99:i}
+function schedCardHtml(sc,o={}){
+ const col=stageColor(sc.stage),tm=formatTimeRange(sc.timeFrom,sc.timeTo,sc.time||"");
+ return `<div class="sc-card" style="--sc:${col}">
+  <div class="sc-top"><span class="sc-time">⏰ ${esc(tm)}</span>${o.showDay?`<span class="sc-day">📅 ${esc(sc.day||"")}</span>`:""}${o.showStage?`<span class="sc-st">${esc(sc.stage==="all"?"كل المراحل":sc.stage||"")}</span>`:""}</div>
+  <div class="sc-name">${esc(sc.subject)}</div>
+  <div class="sc-meta"><span>🏛️ ${esc(sc.room||"—")}</span><span>👨‍🏫 ${esc(sc.teacher||"—")}</span>${o.extra?`<span>📌 ${esc(o.extra)}</span>`:""}</div>
+  ${o.actions?`<div class="sc-acts">${o.actions}</div>`:""}
+ </div>`;
+}
+
 let busyBtnEl=null,busyLastText="";
 function setBusyText(t){if(busyBtnEl){busyBtnEl.textContent=t;busyLastText=t}}
 function busyWrap(fn,btnId){
@@ -2488,12 +2577,14 @@ function sTab(t){
   schedule:["sSchedule","nSchedule"],
   rep:["sRep","nRep"],
   perms:["sPerms","nPerms"],
+  notes:["sNotes","nNotes"],
   account:["sAccount","nAccount"]
  };
  for(const k in m){$(m[k][0]).classList.toggle("hidden",k!==t);$(m[k][1]).classList.toggle("on",k===t)}
  if(t==="notices")markAllNoticesRead();
  if(t==="subjects"){closeSubjectDetail();renderSubjects()}
  if(t==="schedule")renderSchedule();
+ if(t==="notes")notesRender();
  if(t==="perms")renderDeptPermissions();
  if(t==="home")renderStudent();
  syncInstallButtonsVisibility();
@@ -3455,17 +3546,9 @@ function renderStageExplorerHtml(scopeKey,deptName){
   }).join("")||empty("لا توجد واجبات لـ "+activeSt+(activeSec!=="all"?" · شعبة "+activeSec:"")+" في هذا القسم.");
  }else if(activeSub==="schedule"){
   panelHtml=stSchedules.map(sc=>{
-   const tTxt=formatTimeRange(sc.timeFrom,sc.timeTo,sc.time||"");
    const editBtn=canManageItem(me,sc)?`<button class="act inline-sm" onclick="editScheduleItem('${esc(sc.id)}')">تعديل</button>`:"";
    const delBtn=canManageItem(me,sc)?`<button class="del inline-sm" onclick="deleteDocByCollection('schedules','${esc(sc.id)}')">حذف</button>`:"";
-   return `<div class="day-card">
-    <div class="time-badge">${esc(sc.day||"")} · ${esc(tTxt)}</div>
-    <div class="day-card-body">
-     <b>${esc(sc.subject)}</b>
-     <span class="meta">🏛️ ${esc(sc.room||"")} · 👨‍🏫 ${esc(sc.teacher||"")} · ${esc(target(sc))}</span>
-    </div>
-    <div class="day-card-actions">${editBtn}${delBtn}</div>
-   </div>`;
+   return schedCardHtml(sc,{showDay:true,extra:target(sc),actions:editBtn+delBtn});
   }).join("")||empty("لا توجد حصص في جدول "+activeSt+(activeSec!=="all"?" · شعبة "+activeSec:"")+" لهذا القسم.");
  }else if(activeSub==="students"){
   panelHtml=stStudents.length
@@ -3718,12 +3801,7 @@ function renderSchedule(){
  $("scheduleCards").innerHTML=list.map(sc=>{
   const editBtn=canManageItem(me,sc)?`<button class="act inline-sm" onclick="editScheduleItem('${esc(sc.id)}')">تعديل</button>`:"";
   const delBtn=canManageItem(me,sc)?`<button class="del inline-sm" onclick="deleteDocByCollection('schedules','${esc(sc.id)}')">حذف</button>`:"";
-  const timeText=formatTimeRange(sc.timeFrom,sc.timeTo,sc.time||"");
-  return `<div class="day-card">
-   <div class="time-badge">${esc(timeText)}</div>
-   <div class="day-card-body"><b>${esc(sc.subject)}</b><span class="meta">🏛️ ${esc(sc.room||"")} · 👨‍🏫 ${esc(sc.teacher||"")}</span></div>
-   <div class="day-card-actions">${editBtn}${delBtn}</div>
-  </div>`;
+  return schedCardHtml(sc,{showStage:true,actions:editBtn+delBtn});
  }).join("")||empty("لا توجد محاضرات مسجلة ليوم "+selectedDay+".");
 }
 function selectScheduleDay(d){selectedDay=d;renderSchedule()}
@@ -3917,7 +3995,17 @@ function renderAdmin(){
    return `<div class="subj-card" style="cursor:default;align-items:flex-start"><div class="subj-ico">📚</div><div class="subj-body"><b>${esc(s.name)}</b><span>👨‍🏫 ${esc(s.teacher||"")} · ${esc(target(s))}</span>${filesHtml}</div><div class="day-card-actions"><button class="act inline-sm" onclick="editAdminSubject('${esc(s.id)}')">تعديل</button><button class="del inline-sm" onclick="deleteDocByCollection('subjects','${esc(s.id)}')">حذف</button></div></div>`;
   }).join("")||empty("لا توجد محاضرات في هذا القسم.");
   const hwListHtml=deptHomeworks.map(h=>`<div class="hw-card" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div style="min-width:0"><b>${esc(h.title)}</b> <span class="tag">${esc(h.subjectName||"واجب")}</span><div class="meta">⏰ ${esc(h.due||"")} · ${esc(target(h))}</div></div><div class="day-card-actions"><button class="act inline-sm" onclick="editAdminHomework('${esc(h.id)}')">تعديل</button><button class="del inline-sm" onclick="deleteDocByCollection('homeworks','${esc(h.id)}')">حذف</button></div></div>`).join("")||empty("لا توجد واجبات في هذا القسم.");
-  const scListHtml=deptSchedules.map(sc=>`<div class="day-card"><div class="time-badge">${esc(sc.day||"")} · ${esc(formatTimeRange(sc.timeFrom,sc.timeTo,sc.time||""))}</div><div class="day-card-body"><b>${esc(sc.subject)}</b><span class="meta">🏛️ ${esc(sc.room||"")} · 👨‍🏫 ${esc(sc.teacher||"")} · ${esc(target(sc))}</span></div><div class="day-card-actions"><button class="act inline-sm" onclick="editAdminSchedule('${esc(sc.id)}')">تعديل</button><button class="del inline-sm" onclick="deleteDocByCollection('schedules','${esc(sc.id)}')">حذف</button></div></div>`).join("")||empty("لا توجد حصص في جدول هذا القسم.");
+  const scListHtml=(()=>{
+   const stages=[...new Set(deptSchedules.map(sc=>sc.stage||"all"))].sort((x,y)=>stageRank(x)-stageRank(y));
+   const di=d=>{const i=DAYS.indexOf(d);return i<0?99:i};
+   const html=stages.map(st=>{
+    const items=deptSchedules.filter(sc=>(sc.stage||"all")===st).sort((x,y)=>di(x.day)-di(y.day)||String(x.timeFrom||"").localeCompare(String(y.timeFrom||"")));
+    const days=[...new Set(items.map(sc=>sc.day))];
+    const body=days.map(d=>`<div class="sc-daytitle">📅 ${esc(d||"")}</div>`+items.filter(sc=>sc.day===d).map(sc=>schedCardHtml(sc,{extra:target(sc),actions:`<button class="act inline-sm" onclick="editAdminSchedule('${esc(sc.id)}')">تعديل</button><button class="del inline-sm" onclick="deleteDocByCollection('schedules','${esc(sc.id)}')">حذف</button>`})).join("")).join("");
+    return `<details class="sc-group" open style="--sc:${stageColor(st)}"><summary><span>🗓️ جدول ${esc(st==="all"?"كل المراحل":st)}</span><span class="cnt">${items.length} حصة</span></summary><div class="sc-body">${body}</div></details>`;
+   }).join("");
+   return html||empty("لا توجد حصص في جدول هذا القسم.");
+  })();
   $("admAcademicLists").innerHTML=`<h3 style="margin-top:14px">📚 المحاضرات (${deptSubjects.length})</h3>${subListHtml}<h3 style="margin-top:14px">📝 الواجبات (${deptHomeworks.length})</h3>${hwListHtml}<h3 style="margin-top:14px">🗓️ الجداول (${deptSchedules.length})</h3>${scListHtml}`;
  }
 
@@ -4070,6 +4158,49 @@ saveAdminSubject=busyWrap(saveAdminSubject,"admSubSaveBtn");
 publish=busyWrap(publish,"admPubBtn");
 repPublish=busyWrap(repPublish,"rPubBtn");
 attachFileToSubject=busyWrap(attachFileToSubject,null);
+
+/* ===== دفتر الطالب (محفوظ محلياً على الجهاز) ===== */
+const NT_COLORS=["#fff8dc","#e3f4ff","#e8f8e8","#fde8ef","#efe8fd"];
+let ntColor=NT_COLORS[0],ntFilter="all";
+const ntKey=()=>"notes_"+((me&&me.code)||"guest");
+function ntLoad(){try{return JSON.parse(localStorage.getItem(ntKey())||"[]")}catch(e){return[]}}
+function ntStore(a){try{localStorage.setItem(ntKey(),JSON.stringify(a))}catch(e){alert("تعذر حفظ الدفتر: مساحة الهاتف ممتلئة.")}}
+function notesReset(){["ntId","ntTitle","ntBody"].forEach(i=>$(i).value="");$("ntTask").checked=false;ntColor=NT_COLORS[0];$("ntSaveBtn").textContent="حفظ في الدفتر";$("ntCancelBtn").classList.add("hidden");ntColorsDraw()}
+function ntColorsDraw(){$("ntColors").innerHTML=NT_COLORS.map(c=>`<i style="background:${c}" class="${c===ntColor?"on":""}" onclick="notesColor('${c}')"></i>`).join("")}
+function notesColor(c){ntColor=c;ntColorsDraw()}
+function notesSave(){
+ const title=$("ntTitle").value.trim(),body=$("ntBody").value.trim();
+ if(!title&&!body){alert("اكتب عنواناً أو نصاً أولاً.");return}
+ const all=ntLoad(),id=$("ntId").value;
+ if(id){const n=all.find(x=>x.id===id);if(n){n.title=title;n.body=body;n.color=ntColor;n.task=$("ntTask").checked;n.at=Date.now()}}
+ else all.unshift({id:"n"+Date.now(),title,body,color:ntColor,task:$("ntTask").checked,done:false,pin:false,at:Date.now()});
+ ntStore(all);notesReset();notesRender();
+}
+function notesEdit(id){
+ const n=ntLoad().find(x=>x.id===id);if(!n)return;
+ $("ntId").value=id;$("ntTitle").value=n.title;$("ntBody").value=n.body;$("ntTask").checked=!!n.task;ntColor=n.color||NT_COLORS[0];
+ $("ntSaveBtn").textContent="حفظ التعديل";$("ntCancelBtn").classList.remove("hidden");ntColorsDraw();window.scrollTo(0,0);
+}
+function notesDel(id){if(!confirm("حذف هذه الملاحظة؟"))return;ntStore(ntLoad().filter(x=>x.id!==id));notesRender()}
+function notesPin(id){const a=ntLoad(),n=a.find(x=>x.id===id);if(n){n.pin=!n.pin;ntStore(a);notesRender()}}
+function notesDone(id){const a=ntLoad(),n=a.find(x=>x.id===id);if(n){n.done=!n.done;ntStore(a);notesRender()}}
+function notesFilter(f){ntFilter=f;notesRender()}
+function notesRender(){
+ if(!$("ntList"))return;
+ ntColorsDraw();
+ const all=ntLoad(),q=($("ntSearch").value||"").trim().toLowerCase();
+ const fl=[["all","الكل"],["task","المهام"],["note","الملاحظات"],["pin","📌 المثبتة"]];
+ $("ntChips").innerHTML=fl.map(([k,l])=>`<button class="${k===ntFilter?"on":""}" onclick="notesFilter('${k}')">${l}</button>`).join("");
+ let list=all.filter(n=>(ntFilter==="all"||(ntFilter==="task"&&n.task)||(ntFilter==="note"&&!n.task)||(ntFilter==="pin"&&n.pin))&&(!q||((n.title||"")+" "+(n.body||"")).toLowerCase().includes(q)));
+ list.sort((a,b)=>(b.pin-a.pin)||(b.at-a.at));
+ $("ntList").innerHTML=list.map(n=>`<div class="nt-item ${n.done?"done":""}" style="background:${esc(n.color||NT_COLORS[0])}">
+  <h4>${n.pin?"📌":""}${n.task?`<input type="checkbox" style="width:auto;margin:0" ${n.done?"checked":""} onchange="notesDone('${n.id}')">`:""}${esc(n.title||"بدون عنوان")}</h4>
+  ${n.body?`<p>${esc(n.body)}</p>`:""}
+  <div class="nt-act"><button onclick="notesPin('${n.id}')">${n.pin?"إلغاء التثبيت":"تثبيت"}</button><button onclick="notesEdit('${n.id}')">تعديل</button><button onclick="notesDel('${n.id}')">حذف</button><small>${new Date(n.at).toLocaleDateString("ar-IQ")}</small></div></div>`).join("")||'<div class="meta" style="text-align:center;padding:20px">لا توجد ملاحظات بعد. ابدأ بتدوين أول ملاحظة ✍️</div>';
+ const open=all.filter(n=>n.task&&!n.done).length,h=$("notesHomeInfo");
+ if(h)h.textContent=all.length?(all.length+" ملاحظة"+(open?" · "+open+" مهمة غير منجزة":"")):"ملاحظاتك ومهامك الخاصة";
+}
+Object.assign(window,{notesSave,notesEdit,notesDel,notesPin,notesDone,notesFilter,notesRender,notesReset,notesColor});
 Object.assign(window,{show,switchAuthMode,toggleSecretVisibility,requestWhatsAppCode,completeRegistration,directCodeLogin,adminLogin,logout,sTab,aTab,setFilter,onLoginDeptChange,onDeptChange,toggleStageForRole,toggleHomeSchedule,addNewDept,renameActiveDept,deleteActiveDept,saveActiveDeptLogo,saveDeptLogoFromManager,changeUserRole,assignSubjectToTeacher,toggleInlineEditUser,saveSingleStudentField,promoteStageStudents,addExamRoomItem,assignSeatsAndRooms,exportExamSeatsExcel,exportExamSeatsImage,startPrivateNoticeForStudent,publish,editAdminNotice,resetAdmForm,repPublish,editRepNotice,resetRepForm,removeNoticeAttachment,removeSubjectFile,editSubjectItem,resetSubjectForm,editHomeworkItem,resetHomeworkForm,editScheduleItem,resetScheduleForm,saveAdminSubject,editAdminSubject,resetAdminSubjectForm,saveAdminHomework,editAdminHomework,resetAdminHomeworkForm,saveAdminSchedule,editAdminSchedule,resetAdminScheduleForm,addSubjectItem,attachFileToSubject,addSubjectNoticeItem,openSubjectDetail,closeSubjectDetail,openSubjectFile,addHomeworkItem,addScheduleItem,selectScheduleDay,deleteDocByCollection,removeNotice,removeCode,resetCode,genCodes,sendSingleCodeWhatsApp,sendCodesWhatsApp,copyCodes,saveBrandSettings,resetLoginBannerImage,updateStudentPhoto,installApp,toggleBell,toggleSound,openAttachment,clearLocalFiles,toggleNoticeText,renderDeptPermissions,selectStageForMgmt,openStageStandalonePage,closeStageStandalonePage,selectSectionForMgmt,selectSubCardForMgmt,submitPrivateReply,toggleNoticeReaction,toggleViewersList});
 </script>
 <script>
