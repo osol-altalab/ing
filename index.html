@@ -282,6 +282,12 @@ button.del.inline-sm{width:auto;margin:0;padding:6px 11px;font-size:12px;border-
 .subj-card:hover{border-color:var(--navy)}
 .subj-ico{width:44px;height:44px;border-radius:14px;background:var(--soft);color:var(--navy2);display:grid;place-items:center;font-size:20px;flex-shrink:0}
 .subj-body{flex:1;min-width:0}
+.subj-card.has-files{flex-wrap:wrap}
+.subj-files{flex:0 0 100%;order:5;display:flex;flex-direction:column;gap:6px}
+.subj-files .att-box{margin-top:0}
+.subj-files .att-box>.meta{flex:1;min-width:0;overflow-wrap:anywhere;word-break:break-word;line-height:1.5}
+.subj-files .att-box>div:last-child{flex-shrink:0;display:flex;gap:5px}
+.subj-files .att-box button{width:auto!important;margin:0!important;white-space:nowrap}
 .subj-body b{display:block;font-size:15px}
 .subj-body span{font-size:12px;color:var(--mute)}
 .hw-card{padding:12px 14px;border-radius:15px;background:#fff;border:1px solid var(--line);border-right:4px solid var(--ok);margin-bottom:9px}
@@ -1518,7 +1524,7 @@ function renderMatchedSearchCard(list,queryText){
     </div>
     <button class="act" onclick="toggleInlineEditUser('${esc(u.id)}')">✏️ تعديل</button>
     <button class="del" onclick="resetCode('${esc(u.id)}')">تفريغ</button>
-    <button class="del" onclick="removeCode('${esc(u.id)}')">حذف</button>
+    ${isAdminView?`<button class="del" onclick="removeCode('${esc(u.id)}')">حذف</button>`:""}
     ${inlineEditPanelHtml(u)}
    </div>`;
   }).join("")}
@@ -3390,7 +3396,7 @@ async function removeNotice(id){
  if(!isAdminView&&n&&!canManageNotice(me,n)){alert("لا تملك صلاحية حذف هذا التبليغ.");return}
  if(confirm("حذف هذا التبليغ؟"))await deleteDoc(doc(db,"notices",id)).catch(fail);
 }
-async function removeCode(id){if(confirm("حذف هذا الرمز؟"))await deleteDoc(doc(db,"codes",id)).catch(fail)}
+async function removeCode(id){if(!isAdminView){alert("حذف الطلاب متاح للأدمن الرئيسي فقط.");return}if(confirm("حذف هذا الرمز؟"))await deleteDoc(doc(db,"codes",id)).catch(fail)}
 async function resetCode(id){if(confirm("إعادة الرمز غير مستخدم؟"))await updateDoc(doc(db,"codes",id),{used:false,online:false,role:"student",seatNumber:deleteField(),examRoom:deleteField(),graduated:deleteField(),name:deleteField(),phone:deleteField(),usedAt:deleteField(),lastSeen:deleteField()}).catch(fail)}
 async function genCodes(){
  if(!activeDept){alert("اختر أو أنشئ قسماً أولاً.");return}
@@ -3433,6 +3439,8 @@ function copyCodes(stage){
 
 const target=n=>n.channel==="private_student"?("تبليغ خاص للطالب: "+(n.targetStudentName||n.targetStudentCode||"")):((n.stage==="all"?"كل المراحل":n.stage)+" · "+(n.section==="all"?"كل الشعب":"شعبة "+n.section));
 
+const normStage=v=>String(v||"all").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/المرحله|مرحله/g,"").replace(/\s+/g,"").trim()||"all";
+const sameStage=(a,b)=>normStage(a)==="all"||normStage(b)==="all"||normStage(a)===normStage(b);
 const matchesScope=item=>{
  if(!me)return false;
  const myDept=me.dept||DEFAULT_DEPTS[0];
@@ -3448,7 +3456,8 @@ const matchesScope=item=>{
   if(assignedList.includes(me.code)||item.assignedTeacherCode===me.code||item.authorCode===me.code)return true;
  }
  const byStaffForAll=item.authorRole==="rep"||item.authorRole==="teacher";
- return (iStage==="all"||iStage===myStage)&&(byStaffForAll||iSec==="all"||iSec===mySec);
+ const byLeaderForAll=item.authorRole==="admin"||item.authorRole==="rapporteur"||item.authorRole==="dept_admin";
+ return sameStage(iStage,myStage)&&(byStaffForAll||byLeaderForAll||iSec==="all"||mySec==="all"||iSec===mySec);
 };
 
 const mySchedules=()=>schedules.filter(matchesScope);
@@ -3554,20 +3563,17 @@ function renderStageExplorerHtml(scopeKey,deptName){
   panelHtml=stSubjects.map(s=>{
    const fCount=Array.isArray(s.files)?s.files.length:0;
    const snCount=Array.isArray(s.subjectNotices)?s.subjectNotices.length:0;
-   const filesLinks=(Array.isArray(s.files)?s.files:[]).map((f,i)=>{
-    const delF=canManageItem(me,s)?`<button class="del inline-sm" onclick="removeSubjectFile('${esc(s.id)}',${i})">حذف</button>`:"";
-    return `<div class="att-box"><span class="meta">📎 ${esc(f.name||"ملف")}</span><div style="display:flex;gap:5px"><button class="act inline-sm" onclick="openSubjectFile('${esc(s.id)}',${i})">فتح / حفظ</button>${delF}</div></div>`;
-   }).join("");
+   const filesLinks=subjFilesHtml(s,false);
    const editBtn=canManageItem(me,s)?`<button class="act inline-sm" onclick="editSubjectItem('${esc(s.id)}')">تعديل</button>`:"";
    const delBtn=canManageItem(me,s)?`<button class="del inline-sm" onclick="deleteDocByCollection('subjects','${esc(s.id)}')">حذف</button>`:"";
-   return `<div class="subj-card" style="cursor:default;align-items:flex-start">
+   return `<div class="subj-card has-files" style="cursor:default;align-items:flex-start">
     <div class="subj-ico">📚</div>
     <div class="subj-body">
      <b>${esc(s.name)}</b>
      <span>👨‍🏫 ${esc(s.teacher||"")} · ${esc(target(s))} · ملفات: ${fCount} · تبليغات: ${snCount}</span>
-     ${filesLinks}
     </div>
     <div class="day-card-actions">${editBtn}${delBtn}</div>
+    ${filesLinks}
    </div>`;
   }).join("")||empty("لا توجد محاضرات لـ "+activeSt+(activeSec!=="all"?" · شعبة "+activeSec:"")+" في هذا القسم.");
  }else if(activeSub==="homeworks"){
@@ -3744,10 +3750,11 @@ function renderSubjects(){
   const snCount=Array.isArray(s.subjectNotices)?s.subjectNotices.length:0;
   const editBtn=canManageItem(me,s)?`<button class="act inline-sm" onclick="event.stopPropagation();editSubjectItem('${esc(s.id)}')">تعديل</button>`:"";
   const delBtn=canManageItem(me,s)?`<button class="del inline-sm" onclick="event.stopPropagation();deleteDocByCollection('subjects','${esc(s.id)}')">حذف</button>`:"";
-  return `<div class="subj-card" onclick="openSubjectDetail('${esc(s.id)}')">
+  return `<div class="subj-card has-files" onclick="openSubjectDetail('${esc(s.id)}')">
    <div class="subj-ico">📘</div>
    <div class="subj-body"><b>${esc(s.name)}</b><span>${esc(s.teacher||"")} · ${esc(target(s))} · ملفات: ${fCount} · تبليغات: ${snCount}</span></div>
    <div class="day-card-actions">${editBtn}${delBtn}</div><span class="meta">‹</span>
+   ${subjFilesHtml(s,true)}
   </div>`;
  }).join("")||empty("لا توجد محاضرات مضافة حالياً.");
 
@@ -3759,6 +3766,16 @@ function renderSubjects(){
    <div class="day-card-actions">${editBtn}${delBtn}</div>
   </div>`;
  }).join("")||empty("لا توجد واجبات نشطة حالياً.");
+}
+
+function subjFilesHtml(s,stop){
+ const st=stop?"event.stopPropagation();":"";
+ const files=Array.isArray(s.files)?s.files:[];
+ if(!files.length)return "";
+ return `<div class="subj-files">`+files.map((f,i)=>{
+  const delF=canManageItem(me,s)?`<button class="del inline-sm" onclick="${st}removeSubjectFile('${esc(s.id)}',${i})">حذف</button>`:"";
+  return `<div class="att-box"><span class="meta">📎 ${esc(f.name||"ملف")}</span><div><button class="act inline-sm" onclick="${st}openSubjectFile('${esc(s.id)}',${i})">فتح / حفظ</button>${delF}</div></div>`;
+ }).join("")+`</div>`;
 }
 
 function openSubjectDetail(subId){
@@ -3846,7 +3863,7 @@ function userRowHtml(s){
  const privBtn=((s.role||"student")==="student")&&canSendPrivateNotice(me)?`<button class="act" onclick="startPrivateNoticeForStudent('${esc(s.id)}')">📩 خاص</button>`:"";
  const examTag=(hasSeatBadge(s.role)&&(s.seatNumber||s.examRoom))?`<span class="tag">رقم: ${esc(s.seatNumber||"-")} · ${esc(s.examRoom||"-")}</span>`:"";
  const assignSel=teacherSubjectAssignHtml(s);
- return `<div class="stu"><div><b>${esc(s.name||"مستخدم")}</b> <span class="tag rep">${esc(roleLabel(s.role))}</span> ${badge} ${examTag}<br><span class="meta">شعبة ${esc(s.section||"all")} · <span class="ltr" style="display:inline-block">+${esc(s.phone||"")}</span> · <span class="ltr" style="display:inline-block">${esc(s.id)}</span></span></div>${assignSel}${privBtn}<button class="act" onclick="toggleInlineEditUser('${esc(s.id)}')">✏️ تعديل</button>${roleSelectHtml(s.id,s.role)}<button class="del" onclick="resetCode('${esc(s.id)}')">تفريغ</button><button class="del" onclick="removeCode('${esc(s.id)}')">حذف</button>${inlineEditPanelHtml(s)}</div>`;
+ return `<div class="stu"><div><b>${esc(s.name||"مستخدم")}</b> <span class="tag rep">${esc(roleLabel(s.role))}</span> ${badge} ${examTag}<br><span class="meta">شعبة ${esc(s.section||"all")} · <span class="ltr" style="display:inline-block">+${esc(s.phone||"")}</span> · <span class="ltr" style="display:inline-block">${esc(s.id)}</span></span></div>${assignSel}${privBtn}<button class="act" onclick="toggleInlineEditUser('${esc(s.id)}')">✏️ تعديل</button>${roleSelectHtml(s.id,s.role)}<button class="del" onclick="resetCode('${esc(s.id)}')">تفريغ</button>${isAdminView?`<button class="del" onclick="removeCode('${esc(s.id)}')">حذف</button>`:""}${inlineEditPanelHtml(s)}</div>`;
 }
 
 function renderDeptPermissions(){
@@ -4089,7 +4106,7 @@ function renderAdmin(){
   const l=deptCodes.filter(c=>(c.stage||"all")===st&&!c.used).sort(bySec);
   return `<details data-s="${st}" ${oC.includes(st)?"open":""}><summary>${label}<span class="cnt">${l.length} متاح</span></summary>`+
    `<div class="stu"><button class="sec" style="margin:0" onclick="copyCodes('${st}')">نسخ الرموز المتاحة</button></div>`+
-   (l.map(c=>`<div class="stu"><div><b class="ltr" style="display:inline-block;letter-spacing:2px">${esc(c.id)}</b> <span class="tag">شعبة ${esc(c.section||"all")}</span> <span class="tag rep">${esc(roleLabel(c.role))}</span></div><button class="act" onclick="sendSingleCodeWhatsApp('${esc(c.id)}')">واتساب</button><button class="del" onclick="removeCode('${esc(c.id)}')">حذف</button></div>`).join("")||`<div class="stu meta">لا توجد رموز متاحة.</div>`)+`</details>`;
+   (l.map(c=>`<div class="stu"><div><b class="ltr" style="display:inline-block;letter-spacing:2px">${esc(c.id)}</b> <span class="tag">شعبة ${esc(c.section||"all")}</span> <span class="tag rep">${esc(roleLabel(c.role))}</span></div><button class="act" onclick="sendSingleCodeWhatsApp('${esc(c.id)}')">واتساب</button>${isAdminView?`<button class="del" onclick="removeCode('${esc(c.id)}')">حذف</button>`:""}</div>`).join("")||`<div class="stu meta">لا توجد رموز متاحة.</div>`)+`</details>`;
  }).join("");
 }
 
