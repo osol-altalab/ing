@@ -9,7 +9,10 @@ service cloud.firestore {
     // الأدمن الرئيسي فقط (مسجّل بالبريد وكلمة المرور وليس دخولاً مجهولاً)
     function isMainAdmin() {
       return request.auth != null
-        && request.auth.token.firebase.sign_in_provider != 'anonymous';
+        && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && request.auth.token.email in [
+          'rwsh2001@gmail.com'
+        ];
     }
 
     // مجموعة المستخدمين والأكواد (الخصوصية القصوى)
