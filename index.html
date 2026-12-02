@@ -579,6 +579,28 @@ summary::-webkit-details-marker{display:none}
 .sc-group>summary .cnt{background:rgba(255,255,255,.25);border-radius:999px;padding:2px 10px;font-size:12px}
 .sc-group .sc-body{padding:10px}
 .sc-daytitle{font-size:12.5px;font-weight:800;color:var(--sc);margin:8px 2px 6px}
+
+/* ===== بنر متحرك + معلومات مصغّرة + RIO ===== */
+.app-banner{position:relative;height:128px;border-radius:20px;overflow:hidden;margin-bottom:12px;box-shadow:0 10px 24px rgba(20,70,84,.22);background:linear-gradient(120deg,#0f3a47,#2b859c,#d89b28,#2b859c);background-size:300% 300%;animation:bnGrad 10s ease infinite}
+.app-banner .bn-img{position:absolute;inset:-6%;background-size:cover;background-position:center;display:none;animation:bnZoom 16s ease-in-out infinite alternate}
+.app-banner::before{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(0deg,rgba(10,40,50,.72),rgba(10,40,50,.05) 65%)}
+.app-banner::after{content:"";position:absolute;top:0;bottom:0;width:45%;z-index:3;background:linear-gradient(110deg,transparent,rgba(255,255,255,.28),transparent);animation:bnShine 5.5s ease-in-out infinite}
+.app-banner .bn-txt{position:absolute;z-index:4;inset-inline:14px;bottom:10px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.app-banner .bn-txt b{display:block;font-size:17px}.app-banner .bn-txt span{font-size:11.5px;opacity:.92}
+@keyframes bnGrad{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes bnZoom{from{transform:scale(1) translateX(0)}to{transform:scale(1.12) translateX(-3%)}}
+@keyframes bnShine{0%{inset-inline-start:-50%}60%,100%{inset-inline-start:130%}}
+@media (prefers-reduced-motion:reduce){.app-banner,.app-banner .bn-img,.app-banner::after{animation:none}}
+.acc-row{display:flex;align-items:center;gap:11px;margin-bottom:6px}
+.acc-row .acc-avatar{width:52px;height:52px;border-radius:50%;margin:0;flex-shrink:0;border-width:2px}
+.acc-row h3{margin:0;font-size:15px}.acc-row .meta{margin:2px 0 0;font-size:11.5px}
+#sAccount .card>.meta{font-size:11.5px;margin:3px 0}
+#student .hero{padding:14px 15px}
+#student .hero h2{font-size:17px;margin:2px 0}
+#student .hero p{font-size:12px;margin-bottom:9px}
+#student .hero small{font-size:11.5px}
+.rio-tag{font-weight:900;font-size:13px;letter-spacing:2.5px;padding:4px 10px;border-radius:999px;background:linear-gradient(120deg,#d89b28,#f5c75a);color:#144654;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.top-end{display:flex;align-items:center;gap:7px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -609,7 +631,7 @@ summary::-webkit-details-marker{display:none}
    </div>
    <div><h1 class="appNameTxt" style="margin:0;font-size:18px">تبليغات الكلية</h1><p style="margin:0;font-size:12px;opacity:.9">كلية أصول العلم الأهلية</p></div>
   </div>
-  <button class="ibtn" style="width:auto;padding:0 11px;font-size:12px;font-weight:700;gap:5px" onclick="show('adminLogin')">🛡️ الإدارة</button>
+  <div class="top-end"><span class="rio-tag">RIO</span><button class="ibtn" style="width:auto;padding:0 11px;font-size:12px;font-weight:700;gap:5px" onclick="show('adminLogin')">🛡️ الإدارة</button></div>
  </div>
 
  <div class="page auth-shell">
@@ -782,6 +804,7 @@ summary::-webkit-details-marker{display:none}
 
  <div class="page">
   <div id="sHome">
+   <div class="app-banner appBannerBox"><div class="bn-img"></div><div class="bn-txt"><b class="appNameTxt">تبليغات الكلية</b><span>كلية أصول العلم الأهلية</span></div></div>
    <div class="hero">
     <small id="sRoleGreet">مرحباً بك 👋</small>
     <h2 id="sName"></h2>
@@ -1017,10 +1040,10 @@ summary::-webkit-details-marker{display:none}
    <div id="ntList"></div>
   </div>
   <div id="sAccount" class="hidden">
+   <div class="app-banner appBannerBox"><div class="bn-img"></div><div class="bn-txt"><b class="appNameTxt">تبليغات الكلية</b><span>كلية أصول العلم الأهلية</span></div></div>
    <div class="card">
-    <img id="accStudentImg" class="acc-avatar" src="icon-192.png" alt="صورة المستخدم">
-    <h3 id="aName"></h3>
-    <p class="meta" id="aInfo"></p>
+    <div class="acc-row"><img id="accStudentImg" class="acc-avatar" src="icon-192.png" alt="صورة المستخدم"><div><h3 id="aName"></h3>
+    <p class="meta" id="aInfo"></p></div></div>
     <p class="meta ltr" id="aPhone"></p>
     <p class="meta" id="aCodeInfo"></p>
     <p class="meta hidden" id="aExamInfo" style="color:var(--navy2);font-weight:bold"></p>
@@ -1276,6 +1299,13 @@ summary::-webkit-details-marker{display:none}
         <label for="loginBannerFile">تغيير صورة واجهة الدخول (البانر العلوي)</label>
         <img id="loginBannerPreview" class="banner-preview" src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=80" alt="معاينة صورة الدخول" onerror="this.style.display='none'">
         <input id="loginBannerFile" type="file" accept="image/*">
+        <label for="appBannerFile">🎞️ البنر المتحرك (يظهر في كل الحسابات أعلى المعلومات)</label>
+        <img id="appBannerPreview" class="banner-preview" alt="معاينة البنر" style="display:none">
+        <input id="appBannerFile" type="file" accept="image/*">
+        <div class="adm-actions">
+         <button class="sec" type="button" onclick="saveAppBanner()">رفع البنر الجديد</button>
+         <button class="del" type="button" onclick="removeAppBanner()">حذف البنر</button>
+        </div>
         <div class="adm-actions">
          <button class="sec" onclick="saveBrandSettings()">حفظ الإعدادات</button>
          <button type="button" class="del" onclick="resetLoginBannerImage()">استعادة صورة الدخول الافتراضية</button>
@@ -4102,7 +4132,7 @@ function startAcademicStreams(){
 
 onAuthStateChanged(auth,async u=>{
  if(!u){if(unsubN){unsubN();unsubN=null}await signInAnonymously(auth).catch(()=>{});return}
- readyRes();startBrandSync();startNotices();startCodes();startAcademicStreams();
+ readyRes();startBrandSync();startAppBannerSync();startNotices();startCodes();startAcademicStreams();
  if(!u.isAnonymous){isAdminView=true;renderAdmin();aTab("new");show("admin")}
  else{isAdminView=false;if(me)enterStudentShell("home");else show("login")}
 });
@@ -4201,6 +4231,38 @@ function notesRender(){
  if(h)h.textContent=all.length?(all.length+" ملاحظة"+(open?" · "+open+" مهمة غير منجزة":"")):"ملاحظاتك ومهامك الخاصة";
 }
 Object.assign(window,{notesSave,notesEdit,notesDel,notesPin,notesDone,notesFilter,notesRender,notesReset,notesColor});
+
+/* ===== البنر المتحرك (مستند منفصل settings/appBanner لتجنب حد 1MB) ===== */
+let unsubAppBanner=null;
+function applyAppBanner(src){
+ document.querySelectorAll(".appBannerBox .bn-img").forEach(el=>{el.style.backgroundImage=src?`url("${src}")`:"";el.style.display=src?"block":"none"});
+ const pv=$("appBannerPreview");if(pv){pv.src=src||"";pv.style.display=src?"":"none"}
+}
+function startAppBannerSync(){
+ if(unsubAppBanner)return;
+ unsubAppBanner=onSnapshot(doc(db,"settings","appBanner"),snap=>{
+  applyAppBanner(snap.exists()&&typeof snap.data().image==="string"?snap.data().image:"");
+ },()=>{unsubAppBanner=null});
+}
+async function saveAppBanner(){
+ if(!isAdminView)return;
+ const f=$("appBannerFile").files[0];
+ if(!f){alert("اختر صورة البنر أولاً.");return}
+ try{
+  const img=await compressImage(f,1000,0.78);
+  await setDoc(doc(db,"settings","appBanner"),{image:img,updatedAt:serverTimestamp()});
+  applyAppBanner(img);$("appBannerFile").value="";
+  alert("تم رفع البنر وسيظهر في كل الحسابات.");
+ }catch(e){console.error(e);alert("تعذر رفع البنر.\n("+errMsg(e)+")")}
+}
+async function removeAppBanner(){
+ if(!isAdminView)return;
+ try{
+  await setDoc(doc(db,"settings","appBanner"),{image:"",updatedAt:serverTimestamp()});
+  applyAppBanner("");alert("تم حذف البنر، وسيظهر التصميم المتحرك الافتراضي.");
+ }catch(e){alert("تعذر حذف البنر.\n("+errMsg(e)+")")}
+}
+Object.assign(window,{saveAppBanner,removeAppBanner});
 Object.assign(window,{show,switchAuthMode,toggleSecretVisibility,requestWhatsAppCode,completeRegistration,directCodeLogin,adminLogin,logout,sTab,aTab,setFilter,onLoginDeptChange,onDeptChange,toggleStageForRole,toggleHomeSchedule,addNewDept,renameActiveDept,deleteActiveDept,saveActiveDeptLogo,saveDeptLogoFromManager,changeUserRole,assignSubjectToTeacher,toggleInlineEditUser,saveSingleStudentField,promoteStageStudents,addExamRoomItem,assignSeatsAndRooms,exportExamSeatsExcel,exportExamSeatsImage,startPrivateNoticeForStudent,publish,editAdminNotice,resetAdmForm,repPublish,editRepNotice,resetRepForm,removeNoticeAttachment,removeSubjectFile,editSubjectItem,resetSubjectForm,editHomeworkItem,resetHomeworkForm,editScheduleItem,resetScheduleForm,saveAdminSubject,editAdminSubject,resetAdminSubjectForm,saveAdminHomework,editAdminHomework,resetAdminHomeworkForm,saveAdminSchedule,editAdminSchedule,resetAdminScheduleForm,addSubjectItem,attachFileToSubject,addSubjectNoticeItem,openSubjectDetail,closeSubjectDetail,openSubjectFile,addHomeworkItem,addScheduleItem,selectScheduleDay,deleteDocByCollection,removeNotice,removeCode,resetCode,genCodes,sendSingleCodeWhatsApp,sendCodesWhatsApp,copyCodes,saveBrandSettings,resetLoginBannerImage,updateStudentPhoto,installApp,toggleBell,toggleSound,openAttachment,clearLocalFiles,toggleNoticeText,renderDeptPermissions,selectStageForMgmt,openStageStandalonePage,closeStageStandalonePage,selectSectionForMgmt,selectSubCardForMgmt,submitPrivateReply,toggleNoticeReaction,toggleViewersList});
 </script>
 <script>
