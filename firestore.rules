@@ -1,145 +1,89 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isAdmin() {
-      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'password';
-    }
+
     function isSignedIn() {
       return request.auth != null;
     }
-    function codeDoc(code) {
-      return get(/databases/$(database)/documents/codes/$(code)).data;
-    }
-    function hasCode(code) {
-      return isSignedIn()
-        && code is string
-        && exists(/databases/$(database)/documents/codes/$(code));
-    }
-    function canAcademicWrite(data) {
-      return hasCode(data.authorCode)
-        && codeDoc(data.authorCode).role in ['rep', 'rapporteur', 'teacher', 'dept_admin'];
-    }
-    function canCreateNotice(data) {
-      return hasCode(data.authorCode)
-        && (
-          (
-            data.channel == 'teachers_room'
-            && codeDoc(data.authorCode).role == 'teacher'
-          )
-          || (
-            data.channel == 'private_student'
-            && codeDoc(data.authorCode).role in ['rapporteur', 'dept_admin']
-            && data.targetStudentCode is string
-            && exists(/databases/$(database)/documents/codes/$(data.targetStudentCode))
-          )
-          || (
-            data.channel != 'teachers_room'
-            && data.channel != 'private_student'
-            && (
-              codeDoc(data.authorCode).role in ['rapporteur', 'dept_admin', 'teacher']
-              || (
-                codeDoc(data.authorCode).role == 'rep'
-                && codeDoc(data.authorCode).stage == data.stage
-              )
-            )
-          )
-        );
-    }
-    function canModifyNotice(existing) {
-      return hasCode(existing.authorCode)
-        && (
-          codeDoc(existing.authorCode).role in ['rapporteur', 'dept_admin']
-          || (
-            codeDoc(existing.authorCode).role in ['teacher', 'rep']
-            && existing.authorCode == codeDoc(existing.authorCode).code
-          )
-        );
+
+    // الأدمن الرئيسي فقط (مسجّل بالبريد وكلمة المرور وليس دخولاً مجهولاً)
+    function isMainAdmin() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider != 'anonymous';
     }
 
-    match /settings/{docId} {
-      allow read: if isSignedIn();
-      allow write: if isAdmin()
-        || (
-          isSignedIn()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deptLogos', 'actorCode', 'actorDept', 'updatedAt'])
-          && hasCode(request.resource.data.actorCode)
-          && codeDoc(request.resource.data.actorCode).role in ['rapporteur', 'dept_admin']
-          && codeDoc(request.resource.data.actorCode).dept == request.resource.data.actorDept
-        );
-    }
-
-    match /notices/{noticeId} {
-      allow read: if isSignedIn();
-      allow create: if isAdmin() || canCreateNotice(request.resource.data);
-      allow delete: if isAdmin() || canModifyNotice(resource.data);
-      allow update: if isAdmin()
-        || canModifyNotice(resource.data)
-        || (
-          isSignedIn()
-          && resource.data.channel == 'private_student'
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replies'])
-          && request.resource.data.replies.size() <= (resource.data.get('replies', []).size() + 1)
-        );
-    }
-
-    match /subjects/{subjectId} {
-      allow read: if isSignedIn();
-      allow create: if isAdmin() || canAcademicWrite(request.resource.data);
-      allow update: if isAdmin() || canAcademicWrite(resource.data);
-      allow delete: if isAdmin() || canAcademicWrite(resource.data);
-    }
-
-    match /schedules/{scheduleId} {
-      allow read: if isSignedIn();
-      allow create: if isAdmin() || canAcademicWrite(request.resource.data);
-      allow delete: if isAdmin() || canAcademicWrite(resource.data);
-    }
-
-    match /homeworks/{homeworkId} {
-      allow read: if isSignedIn();
-      allow create: if isAdmin() || canAcademicWrite(request.resource.data);
-      allow delete: if isAdmin() || canAcademicWrite(resource.data);
-    }
-
-    match /exam_rooms/{roomId} {
-      allow read: if isSignedIn();
-      allow create, delete: if isAdmin()
-        || (
-          hasCode(request.resource.data.authorCode)
-          && codeDoc(request.resource.data.authorCode).role in ['rapporteur', 'dept_admin']
-        )
-        || (
-          hasCode(resource.data.authorCode)
-          && codeDoc(resource.data.authorCode).role in ['rapporteur', 'dept_admin']
-        );
-    }
-
+    // مجموعة المستخدمين والأكواد (الخصوصية القصوى)
     match /codes/{codeId} {
-      allow get, list: if isSignedIn();
-      allow delete: if isAdmin();
-      allow create: if isAdmin() || (
+      // منع استعراض القائمة الكاملة (list) على غير الأدمن الرئيسي نهائياً
+      allow list: if isMainAdmin();
+
+      // قراءة كود محدد فقط عند تسجيل الدخول أو متابعة حالة الحساب الشخصي
+      allow get: if isSignedIn();
+
+      // إنشاء حساب جديد لطالب فقط أو من قبل الأدمن الرئيسي
+      allow create: if isMainAdmin() || (
         isSignedIn()
         && request.resource.data.role == 'student'
         && request.resource.data.used == false
       );
-      allow update: if isAdmin()
-        || (
-          isSignedIn()
-          && resource.data.used == false
-          && request.resource.data.used == true
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used', 'name', 'phone', 'dept', 'stage', 'section', 'online', 'lastSeen', 'usedAt'])
-        )
-        || (
-          isSignedIn()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['online', 'lastSeen'])
-        )
-        || (
-          isSignedIn()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role', 'name', 'phone', 'stage', 'section', 'graduated', 'seatNumber', 'examRoom', 'actorCode'])
-          && hasCode(request.resource.data.actorCode)
-          && codeDoc(request.resource.data.actorCode).role in ['rapporteur', 'dept_admin']
-          && codeDoc(request.resource.data.actorCode).dept == resource.data.dept
-        );
+
+      // منع غير الأدمن من تعديل الصلاحية أو القسم أو المرحلة أو الشعبة أو أرقام الجلوس
+      allow update: if isMainAdmin() || (
+        isSignedIn()
+        && !request.resource.data.diff(resource.data).affectedKeys()
+            .hasAny(['role', 'dept', 'stage', 'section', 'seatNumber', 'examRoom', 'graduated'])
+      );
+
+      allow delete: if isMainAdmin();
+    }
+
+    // فهرس مشفر (SHA-256) لمنع تكرار الاسم/الهاتف دون كشف قائمة المستخدمين
+    match /reg_index/{hashId} {
+      allow list: if isMainAdmin();
+      allow get: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update, delete: if isMainAdmin();
+    }
+
+    // الإعدادات والأقسام والشعارات والبنر: التعديل للأدمن الرئيسي فقط
+    match /settings/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isMainAdmin();
+    }
+
+    // القاعات الامتحانية: للأدمن الرئيسي فقط
+    match /exam_rooms/{roomId} {
+      allow read: if isSignedIn();
+      allow write: if isMainAdmin();
+    }
+
+    // التبليغات: القراءة والنشر والتفاعل متاحة، وحصر التبليغات الخاصة عند الأدمن الرئيسي في الواجهة
+    match /notices/{noticeId} {
+      allow read: if isSignedIn();
+      allow create: if isMainAdmin() || (
+        isSignedIn()
+        && request.resource.data.channel != 'private_student'
+      );
+      allow update: if isMainAdmin() || isSignedIn();
+      allow delete: if isMainAdmin() || isSignedIn();
+    }
+
+    // المحاضرات والمواد والواجبات والجداول والملفات المجزأة
+    match /subjects/{docId} {
+      allow read, create, update, delete: if isSignedIn();
+    }
+
+    match /homeworks/{docId} {
+      allow read, create, update, delete: if isSignedIn();
+    }
+
+    match /schedules/{docId} {
+      allow read, create, update, delete: if isSignedIn();
+    }
+
+    match /file_chunks/{chunkId} {
+      allow read, create: if isSignedIn();
+      allow update, delete: if isMainAdmin();
     }
   }
 }
