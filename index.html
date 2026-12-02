@@ -791,6 +791,7 @@ summary::-webkit-details-marker{display:none}
     <p id="sTopRoleSub" style="margin:0;font-size:11.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></p>
    </div>
   </div>
+  <span class="rio-tag" style="margin-inline-end:6px">RIO</span>
   <button class="ibtn" onclick="toggleBell()" aria-label="التنبيهات">🔔<span id="bellBadge" class="badge hidden">0</span></button>
   <button class="ibtn" onclick="sTab('account')" aria-label="صورة المستخدم وحسابي"><img id="topStudentImg" src="icon-192.png" alt="صورة المستخدم" onerror="this.outerHTML='👤'"></button>
   <div id="bellPop" class="bell-pop hidden">
@@ -1112,6 +1113,7 @@ summary::-webkit-details-marker{display:none}
     <button type="button" class="sec adm-toggle" id="admToggle" onclick="admSide()" aria-label="إظهار / إخفاء القائمة الجانبية" aria-expanded="false"><svg class="i"><use href="#i-menu"/></svg></button>
     <select id="admDept" onchange="onDeptChange()" aria-label="القسم النشط"></select>
     <span class="spacer"></span>
+    <span class="rio-tag">RIO</span>
     <span class="adm-chip"><span id="admOnlineCountPill">0 متصل</span></span>
     <button type="button" class="logout-sm" onclick="logout()" aria-label="تسجيل الخروج"><svg class="i"><use href="#i-logout"/></svg></button>
    </header>
@@ -1305,6 +1307,9 @@ summary::-webkit-details-marker{display:none}
         <div class="adm-actions">
          <button class="sec" type="button" onclick="saveAppBanner()">رفع البنر الجديد</button>
          <button class="del" type="button" onclick="removeAppBanner()">حذف البنر</button>
+        </div>
+        <div class="adm-actions">
+         <button id="bannerToggleBtn" class="sec" type="button" onclick="toggleAppBanner()">👁️ إخفاء البنر من الصفحات</button>
         </div>
         <div class="adm-actions">
          <button class="sec" onclick="saveBrandSettings()">حفظ الإعدادات</button>
@@ -4233,15 +4238,29 @@ function notesRender(){
 Object.assign(window,{notesSave,notesEdit,notesDel,notesPin,notesDone,notesFilter,notesRender,notesReset,notesColor});
 
 /* ===== البنر المتحرك (مستند منفصل settings/appBanner لتجنب حد 1MB) ===== */
-let unsubAppBanner=null;
+let unsubAppBanner=null,appBannerShow=true;
 function applyAppBanner(src){
  document.querySelectorAll(".appBannerBox .bn-img").forEach(el=>{el.style.backgroundImage=src?`url("${src}")`:"";el.style.display=src?"block":"none"});
  const pv=$("appBannerPreview");if(pv){pv.src=src||"";pv.style.display=src?"":"none"}
 }
+function applyBannerVisibility(show){
+ appBannerShow=show!==false;
+ document.querySelectorAll(".appBannerBox").forEach(el=>el.style.display=appBannerShow?"":"none");
+ const b=$("bannerToggleBtn");if(b)b.textContent=appBannerShow?"👁️ إخفاء البنر من الصفحات (ظاهر الآن)":"👁️ إظهار البنر في الصفحات (مخفي الآن)";
+}
+async function toggleAppBanner(){
+ if(!isAdminView)return;
+ try{
+  await setDoc(doc(db,"settings","appBanner"),{show:!appBannerShow,updatedAt:serverTimestamp()},{merge:true});
+  applyBannerVisibility(!appBannerShow);
+ }catch(e){alert("تعذر تغيير حالة البنر.\n("+errMsg(e)+")")}
+}
 function startAppBannerSync(){
  if(unsubAppBanner)return;
  unsubAppBanner=onSnapshot(doc(db,"settings","appBanner"),snap=>{
-  applyAppBanner(snap.exists()&&typeof snap.data().image==="string"?snap.data().image:"");
+  const d=snap.exists()?snap.data():{};
+  applyAppBanner(typeof d.image==="string"?d.image:"");
+  applyBannerVisibility(d.show);
  },()=>{unsubAppBanner=null});
 }
 async function saveAppBanner(){
@@ -4250,7 +4269,7 @@ async function saveAppBanner(){
  if(!f){alert("اختر صورة البنر أولاً.");return}
  try{
   const img=await compressImage(f,1000,0.78);
-  await setDoc(doc(db,"settings","appBanner"),{image:img,updatedAt:serverTimestamp()});
+  await setDoc(doc(db,"settings","appBanner"),{image:img,updatedAt:serverTimestamp()},{merge:true});
   applyAppBanner(img);$("appBannerFile").value="";
   alert("تم رفع البنر وسيظهر في كل الحسابات.");
  }catch(e){console.error(e);alert("تعذر رفع البنر.\n("+errMsg(e)+")")}
@@ -4258,11 +4277,11 @@ async function saveAppBanner(){
 async function removeAppBanner(){
  if(!isAdminView)return;
  try{
-  await setDoc(doc(db,"settings","appBanner"),{image:"",updatedAt:serverTimestamp()});
+  await setDoc(doc(db,"settings","appBanner"),{image:"",updatedAt:serverTimestamp()},{merge:true});
   applyAppBanner("");alert("تم حذف البنر، وسيظهر التصميم المتحرك الافتراضي.");
  }catch(e){alert("تعذر حذف البنر.\n("+errMsg(e)+")")}
 }
-Object.assign(window,{saveAppBanner,removeAppBanner});
+Object.assign(window,{saveAppBanner,removeAppBanner,toggleAppBanner});
 Object.assign(window,{show,switchAuthMode,toggleSecretVisibility,requestWhatsAppCode,completeRegistration,directCodeLogin,adminLogin,logout,sTab,aTab,setFilter,onLoginDeptChange,onDeptChange,toggleStageForRole,toggleHomeSchedule,addNewDept,renameActiveDept,deleteActiveDept,saveActiveDeptLogo,saveDeptLogoFromManager,changeUserRole,assignSubjectToTeacher,toggleInlineEditUser,saveSingleStudentField,promoteStageStudents,addExamRoomItem,assignSeatsAndRooms,exportExamSeatsExcel,exportExamSeatsImage,startPrivateNoticeForStudent,publish,editAdminNotice,resetAdmForm,repPublish,editRepNotice,resetRepForm,removeNoticeAttachment,removeSubjectFile,editSubjectItem,resetSubjectForm,editHomeworkItem,resetHomeworkForm,editScheduleItem,resetScheduleForm,saveAdminSubject,editAdminSubject,resetAdminSubjectForm,saveAdminHomework,editAdminHomework,resetAdminHomeworkForm,saveAdminSchedule,editAdminSchedule,resetAdminScheduleForm,addSubjectItem,attachFileToSubject,addSubjectNoticeItem,openSubjectDetail,closeSubjectDetail,openSubjectFile,addHomeworkItem,addScheduleItem,selectScheduleDay,deleteDocByCollection,removeNotice,removeCode,resetCode,genCodes,sendSingleCodeWhatsApp,sendCodesWhatsApp,copyCodes,saveBrandSettings,resetLoginBannerImage,updateStudentPhoto,installApp,toggleBell,toggleSound,openAttachment,clearLocalFiles,toggleNoticeText,renderDeptPermissions,selectStageForMgmt,openStageStandalonePage,closeStageStandalonePage,selectSectionForMgmt,selectSubCardForMgmt,submitPrivateReply,toggleNoticeReaction,toggleViewersList});
 </script>
 <script>
