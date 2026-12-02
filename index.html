@@ -673,10 +673,10 @@ summary::-webkit-details-marker{display:none}
      </div>
 
      <div class="auth-field-wrap">
-      <label for="inCode">رمز الدخول (10 خانات للطالب، 12 للكادر)</label>
+      <label for="inCode">رمز الدخول (6 خانات)</label>
       <div class="auth-input-box">
        <span class="f-ico">🔒</span>
-       <input id="inCode" type="password" class="ltr" maxlength="12" placeholder="أدخل رمز الدخول" autocomplete="off">
+       <input id="inCode" type="password" class="ltr" maxlength="6" placeholder="أدخل الرمز المكون من 6 خانات" autocomplete="off">
        <button type="button" class="eye-toggle-btn" onclick="toggleSecretVisibility('inCode',this)" aria-label="إظهار أو إخفاء الرمز">👁️</button>
       </div>
      </div>
@@ -740,8 +740,8 @@ summary::-webkit-details-marker{display:none}
       <div class="warn-note">
        ⚠️ <b>تحذير مهم:</b> لا تشارك هذا الرمز مع أي شخص آخر، واحتفظ به جيداً لأنك ستحتاجه لتسجيل الدخول في حال قمت بتسجيل الخروج.
       </div>
-      <label for="lCodeReg">أدخل الرمز الذي وصلك على الواتساب (10 خانات)</label>
-      <input id="lCodeReg" class="ltr" maxlength="10" placeholder="أدخل الرمز المكون من 10 خانات" autocomplete="off">
+      <label for="lCodeReg">أدخل الرمز الذي وصلك على الواتساب (6 خانات)</label>
+      <input id="lCodeReg" class="ltr" maxlength="6" placeholder="أدخل الرمز المكون من 6 خانات" autocomplete="off">
       <button id="lBtnReg" class="btn-navy-cta" onclick="completeRegistration()">✓ تأكيد الرمز والدخول</button>
      </div>
 
@@ -1259,7 +1259,7 @@ summary::-webkit-details-marker{display:none}
     <div id="aCodes" class="hidden">
      <div class="card">
       <h3>إنشاء رموز وإرسالها للواتساب</h3>
-      <p class="meta">يبدأ الحساب الجديد كـ "طالب" ويمكنك تغيير صلاحيته لاحقاً من تبويب الصلاحيات. · طول الرمز: <b>10 خانات للطالب</b> و<b>12 خانة</b> لبقية الصلاحيات (ممثل، مقرر، مدير قسم، أستاذ).</p>
+      <p class="meta">يبدأ الحساب الجديد كـ "طالب" ويمكنك تغيير صلاحيته لاحقاً من تبويب الصلاحيات.</p>
       <div class="row">
        <div><label for="gStage">المرحلة</label><select id="gStage"></select></div>
        <div><label for="gSection">الشعبة</label><select id="gSection"></select></div>
@@ -1351,18 +1351,11 @@ summary::-webkit-details-marker{display:none}
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {initializeAppCheck,ReCaptchaV3Provider} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
-import {getFirestore,collection,addDoc,deleteDoc,updateDoc,setDoc,getDoc,doc,onSnapshot,query,where,getDocs,orderBy,serverTimestamp,writeBatch,deleteField,arrayUnion} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth,onAuthStateChanged,signInAnonymously,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,addDoc,deleteDoc,updateDoc,setDoc,getDoc,doc,onSnapshot,query,getDocs,orderBy,serverTimestamp,writeBatch,deleteField,arrayUnion} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {firebaseConfig} from "./firebase-config.js";
 
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
-/* ===== إعدادات الأمان: عدّل القيمتين التاليتين قبل النشر ===== */
-const ADMIN_UID="REPLACE_WITH_ADMIN_UID"; // نفس UID الموجود في firestore.rules (Authentication → Users)
-const APP_CHECK_SITE_KEY=""; // مفتاح reCAPTCHA v3 لـ App Check. اتركه فارغاً حتى تجهّزه
-if(APP_CHECK_SITE_KEY){try{initializeAppCheck(app,{provider:new ReCaptchaV3Provider(APP_CHECK_SITE_KEY),isTokenAutoRefreshEnabled:true})}catch(e){console.warn("AppCheck",e)}}
-const PHONE_EMAIL_SUFFIX="@app.local"; // الحساب = الهاتف@app.local ، وكلمة المرور = رمز الدخول
-let loginBusy=false,pendingReg=false;
 const DEFAULT_DEPTS=[
  "هندسة تقنيات الأجهزة الطبية",
  "هندسة تقنيات الحاسوب",
@@ -1535,7 +1528,7 @@ function stuSearchResultsHtml(deptName,q){
  return `<div class="card" style="border-right:4px solid var(--navy2)"><h3 style="margin-top:0">🔎 نتائج البحث (${list.length})</h3>`+list.map(u=>{
   const stBadge=u.used?'<span class="tag ok">مفعّل</span>':'<span class="tag">غير مفعّل / بانتظار الرمز</span>';
   const locTxt=`${u.stage==="all"?"كل المراحل":(u.stage||"-")} · ${u.section==="all"?"كل الشعب":("شعبة "+(u.section||"-"))}`;
-  const acts=full?`<button class="act" onclick="toggleInlineEditUser('${esc(u.id)}')">✏️ تعديل</button>${isAdminView?`<button class="del" onclick="resetCode('${esc(u.id)}')">تفريغ</button>`:""}${isAdminView?`<button class="del" onclick="removeCode('${esc(u.id)}')">حذف</button>`:""}${inlineEditPanelHtml(u)}`:"";
+  const acts=full?`<button class="act" onclick="toggleInlineEditUser('${esc(u.id)}')">✏️ تعديل</button><button class="del" onclick="resetCode('${esc(u.id)}')">تفريغ</button>${isAdminView?`<button class="del" onclick="removeCode('${esc(u.id)}')">حذف</button>`:""}${inlineEditPanelHtml(u)}`:"";
   return `<div class="stu" style="padding-left:0;padding-right:0"><div><b>${esc(u.name||"بدون اسم")}</b> <span class="tag rep">${esc(roleLabel(u.role))}</span> ${stBadge}<br><span class="meta">${esc(locTxt)}</span><br><span class="meta ltr" style="display:inline-block">+${esc(u.phone||"-")}</span> · <span class="meta ltr" style="display:inline-block">كود: ${esc(u.id)}</span></div>${acts}</div>`;
  }).join("")+`</div>`;
 }
@@ -1564,7 +1557,7 @@ function renderMatchedSearchCard(list,queryText){
      <br><span class="meta ltr" style="display:inline-block">+${esc(u.phone||"-")}</span> · <span class="meta ltr" style="display:inline-block">كود: ${esc(u.id)}</span>
     </div>
     <button class="act" onclick="toggleInlineEditUser('${esc(u.id)}')">✏️ تعديل</button>
-    ${isAdminView?`<button class="del" onclick="resetCode('${esc(u.id)}')">تفريغ</button>`:""}
+    <button class="del" onclick="resetCode('${esc(u.id)}')">تفريغ</button>
     ${isAdminView?`<button class="del" onclick="removeCode('${esc(u.id)}')">حذف</button>`:""}
     ${inlineEditPanelHtml(u)}
    </div>`;
@@ -1572,13 +1565,6 @@ function renderMatchedSearchCard(list,queryText){
  </div>`;
 }
 
-async function dupScopeDocs(){
- try{
-  if(isAdminView)return (await getDocs(collection(db,"codes"))).docs;
-  if(me&&isDeptLeader(me))return (await getDocs(query(collection(db,"codes"),where("dept","==",me.dept||DEFAULT_DEPTS[0])))).docs;
- }catch(e){}
- return [];
-}
 async function checkDuplicateNameOnly(cleanName,excludeCodeId=""){
  const nKey=normName(cleanName);
  if(!nKey)return "";
@@ -1587,8 +1573,8 @@ async function checkDuplicateNameOnly(cleanName,excludeCodeId=""){
   if(targetId&&String(c.id||"").trim().toUpperCase()===targetId)continue;
   if(c.name&&normName(c.name)===nKey)return "هذا الاسم مسجل في حساب آخر.";
  }
- const qAll=await dupScopeDocs();
- for(const docSnap of qAll){
+ const qAll=await getDocs(collection(db,"codes"));
+ for(const docSnap of qAll.docs){
   if(targetId&&String(docSnap.id||"").trim().toUpperCase()===targetId)continue;
   const d=docSnap.data();
   if(d.name&&normName(d.name)===nKey)return "هذا الاسم مسجل في حساب آخر.";
@@ -1602,8 +1588,8 @@ async function checkDuplicatePhoneOnly(cleanPhone,excludeCodeId=""){
   if(targetId&&String(c.id||"").trim().toUpperCase()===targetId)continue;
   if(c.phone&&normPhone(c.phone)===cleanPhone)return "رقم الهاتف مستخدم في حساب آخر.";
  }
- const qAll=await dupScopeDocs();
- for(const docSnap of qAll){
+ const qAll=await getDocs(collection(db,"codes"));
+ for(const docSnap of qAll.docs){
   if(targetId&&String(docSnap.id||"").trim().toUpperCase()===targetId)continue;
   const d=docSnap.data();
   if(d.phone&&normPhone(d.phone)===cleanPhone)return "رقم الهاتف مستخدم في حساب آخر.";
@@ -1635,7 +1621,6 @@ function getFieldInputValue(codeId,fieldName){
 async function saveSingleStudentField(codeId,fieldName){
  const stu=codes.find(c=>c.id===codeId);
  if(!stu)return;
- if((fieldName==="name"||fieldName==="phone")&&!isAdminView){alert("تعديل الاسم والهاتف متاح للأدمن الرئيسي فقط.");return}
  const rawVal=getFieldInputValue(codeId,fieldName);
  const payload={};
  if(me&&me.code)payload.actorCode=me.code;
@@ -1711,7 +1696,7 @@ function inlineEditPanelHtml(stu){
  const secOpts=["all",...SECTIONS].map(sc=>`<option value="${esc(sc)}" ${(stu.section||"all")===sc?"selected":""}>${esc(sc==="all"?"كل الشعب":"شعبة "+sc)}</option>`).join("");
  return `
   <div class="inline-edit-panel">
-   ${isAdminView?`<div class="inline-edit-row">
+   <div class="inline-edit-row">
     <label>الاسم</label>
     <input type="text" data-edit-id="${esc(stu.id)}" data-edit-field="name" value="${esc(stu.name||"")}" placeholder="الاسم">
     <button class="act" onclick="saveSingleStudentField('${esc(stu.id)}','name')">💾 حفظ</button>
@@ -1720,7 +1705,7 @@ function inlineEditPanelHtml(stu){
     <label>الهاتف</label>
     <input type="text" class="ltr" data-edit-id="${esc(stu.id)}" data-edit-field="phone" value="${esc(phoneVal)}" placeholder="07XXXXXXXXX">
     <button class="act" onclick="saveSingleStudentField('${esc(stu.id)}','phone')">💾 حفظ</button>
-   </div>`:""}
+   </div>
    <div class="inline-edit-row">
     <label>المرحلة</label>
     <select data-edit-id="${esc(stu.id)}" data-edit-field="stage">${stageOpts}</select>
@@ -2199,6 +2184,9 @@ async function toggleNoticeReaction(noticeId,emoji){
  if(isAdminView)renderAdmin();
 
  try{
+  if(!auth.currentUser){
+   await signInAnonymously(auth).catch(()=>{});
+  }
   await authReady;
   await updateDoc(doc(db,"notices",noticeId),updates);
  }catch(e){
@@ -2461,69 +2449,7 @@ async function logout(){
  me=null;isAdminView=false;try{localStorage.removeItem("me")}catch(e){}
  setAppIconBadge(0);
  $("lCodeReg").value="";$("inCode").value="";$("bellPop").classList.add("hidden");
- try{await signOut(auth)}catch(e){show("login")}
-}
-
-const phoneEmail=p=>p+PHONE_EMAIL_SUFFIX;
-const validCodeFormat=c=>/^[A-Z0-9]{6,12}$/.test(c); // 10 للطالب، 12 للكادر، و6 للرموز القديمة
-function authErrMsg(e){
- if(e&&e.friendly)return e.friendly;
- const c=e&&e.code;
- if(c==="auth/too-many-requests")return "محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.";
- if(c==="auth/network-request-failed")return "تعذر الاتصال بالإنترنت.";
- if(c==="auth/operation-not-allowed")return "تسجيل الدخول بالبريد وكلمة المرور غير مفعّل في Firebase.";
- if(c==="permission-denied"||c==="firestore/permission-denied")return "رُفض الطلب من قواعد Firestore (permission-denied). تأكد أنك نشرت firestore.rules الجديدة بعد وضع ADMIN_UID. ["+c+"]";
- return "تعذر إتمام العملية. ["+(c||(e&&e.message)||"unknown")+"]";
-}
-/* يدخل بالحساب المولَّد من الهاتف؛ وإن لم يوجد ينشئه. يرجع true إذا أُنشئ حساب جديد */
-async function signInOrCreate(phone,code){
- const email=phoneEmail(phone);
- try{await signInWithEmailAndPassword(auth,email,code);return false}
- catch(e){
-  const c=e&&e.code;
-  if(!["auth/invalid-credential","auth/invalid-login-credentials","auth/user-not-found","auth/wrong-password"].includes(c))throw e;
- }
- try{await createUserWithEmailAndPassword(auth,email,code);return true}
- catch(e){
-  if(e&&e.code==="auth/email-already-in-use")throw{friendly:"رقم الهاتف أو الرمز غير صحيح. وإذا غيّر لك المقرر رمزك فاطلب منه حذف حسابك القديم من Firebase ثم أعد المحاولة."};
-  throw e;
- }
-}
-/* عند الفشل: احذف الحساب إن كان جديداً وسجّل الخروج */
-async function dropSession(created){
- try{if(created&&auth.currentUser)await auth.currentUser.delete()}catch(e){}
- try{if(auth.currentUser)await signOut(auth)}catch(e){}
-}
-/* يربط الرمز بالحساب الحالي (أول دخول/ترحيل) أو يتحقق من أنه مربوط به أصلاً */
-async function bindSession(phone,code){
- const u=auth.currentUser,ref=doc(db,"codes",code),snap=await getDoc(ref);
- if(!snap.exists())throw{friendly:"الرمز غير صحيح."};
- const c=snap.data();
- if(c.uid&&c.uid!==u.uid)throw{friendly:"هذا الرمز مرتبط بحساب آخر. تواصل مع مقرر القسم لتفريغه."};
- if(c.phone&&c.phone!==phone)throw{friendly:"رقم الهاتف لا يطابق الرمز."};
- const mapRef=doc(db,"users",u.uid);
- if(!c.uid){
-  const b=writeBatch(db);
-  b.update(ref,{uid:u.uid,used:true,phone,online:true,lastSeen:serverTimestamp(),usedAt:c.usedAt||serverTimestamp()});
-  b.set(mapRef,{code,updatedAt:serverTimestamp()});
-  await b.commit();
- }else{
-  const m=await getDoc(mapRef);
-  if(!m.exists()||m.data().code!==code)await setDoc(mapRef,{code,updatedAt:serverTimestamp()});
-  await updateDoc(ref,{used:true,online:true,lastSeen:serverTimestamp(),usedAt:c.usedAt||serverTimestamp()});
- }
- return c;
-}
-function finishLogin(m){
- me=m;
- try{localStorage.setItem("me",JSON.stringify(me))}catch(e){}
- pendingReg=false;loginBusy=false;
- startStreams();
- enterStudentShell("home");
-}
-function openWaCode(phone,code,dept){
- const waMsg="رمز الدخول الخاص بك لتطبيق ("+appTitle+") هو: "+code+"\nالقسم: "+dept+"\n⚠️ لا تشارك هذا الرمز مع أي شخص واحتفظ به للدخول إذا سجلت الخروج.";
- window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(waMsg),"_blank");
+ if(auth.currentUser&&!auth.currentUser.isAnonymous){await signOut(auth)}else show("login");
 }
 
 async function requestWhatsAppCode(){
@@ -2537,80 +2463,71 @@ async function requestWhatsAppCode(){
  if(parts.length<3||parts.length>4){err.textContent="اكتب الاسم الثلاثي أو الرباعي بشكل صحيح.";return}
  if(!phone){err.textContent="رقم الهاتف غير صحيح. مثال: 07701234567";return}
 
- const btn=$("sendWaBtn");btn.disabled=true;loginBusy=true;
- let created=false;
+ const btn=$("sendWaBtn");btn.disabled=true;
  try{
-  const email=phoneEmail(phone);
-  /* ضغط الزر مرة ثانية أثناء انتظار الرمز: أعد فتح الواتساب بنفس الرمز */
-  if(pendingReg&&auth.currentUser&&auth.currentUser.email===email){
-   const us=await getDoc(doc(db,"users",auth.currentUser.uid));
-   if(us.exists()){openWaCode(phone,us.data().code,dept);return}
-  }
+  await authReady;
+  const dupMsg=await checkDuplicateAccount(name,phone,"");
+  if(dupMsg){err.textContent=dupMsg;return}
   const ch="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-  const a=new Uint32Array(10);crypto.getRandomValues(a);
-  const code=Array.from(a,x=>ch[x%ch.length]).join("");
-  try{await createUserWithEmailAndPassword(auth,email,code);created=true}
-  catch(e){
-   if(e&&e.code==="auth/email-already-in-use"){err.textContent="هذا الرقم مسجل مسبقاً. استخدم تبويب الدخول بالهاتف والرمز.";return}
-   throw e;
+  let code="";
+  for(let attempt=0;attempt<10;attempt++){
+   const a=new Uint32Array(6);crypto.getRandomValues(a);
+   const cand=Array.from(a,x=>ch[x%ch.length]).join("");
+   const ex=await getDoc(doc(db,"codes",cand));
+   if(!ex.exists()){code=cand;break}
   }
-  const u=auth.currentUser;
-  if((await getDoc(doc(db,"codes",code))).exists()){await dropSession(created);created=false;err.textContent="تعذر توليد رمز، حاول مرة أخرى.";return}
-  const b=writeBatch(db);
-  b.set(doc(db,"codes",code),{name,phone,dept,stage,section,role:"student",used:false,uid:u.uid,createdAt:serverTimestamp()});
-  b.set(doc(db,"users",u.uid),{code,updatedAt:serverTimestamp()});
-  await b.commit();
-  pendingReg=true;
+  if(!code){err.textContent="تعذر توليد رمز، حاول مرة أخرى.";return}
+  await setDoc(doc(db,"codes",code),{name,phone,dept,stage,section,role:"student",used:false,createdAt:serverTimestamp()});
   $("waCodePrompt").classList.remove("hidden");
   $("lCodeReg").focus();
-  openWaCode(phone,code,dept);
- }catch(e){
-  await dropSession(created);pendingReg=false;
-  err.textContent=authErrMsg(e);
- }
- finally{loginBusy=false;btn.disabled=false}
+  const waMsg="رمز الدخول الخاص بك لتطبيق ("+appTitle+") هو: "+code+"\nالقسم: "+dept+"\n⚠️ لا تشارك هذا الرمز مع أي شخص واحتفظ به للدخول إذا سجلت الخروج.";
+  window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(waMsg),"_blank");
+ }catch(e){err.textContent="تعذر إرسال الرمز."}
+ finally{btn.disabled=false}
 }
 async function completeRegistration(){
  const code=$("lCodeReg").value.trim().toUpperCase();
  const name=$("lName").value.trim().replace(/\s+/g," ");
  const phone=normPhone($("lPhone").value);
  const err=$("lErr");err.textContent="";
- if(code.length!==10){err.textContent="أدخل الرمز المكون من 10 خانات من الواتساب.";return}
+ if(code.length!==6){err.textContent="أدخل الرمز المكون من 6 خانات من الواتساب.";return}
  if(!phone){err.textContent="تأكد من رقم الهاتف.";return}
- const u=auth.currentUser;
- if(!u||!pendingReg){err.textContent="انتهت جلسة التسجيل. إن كنت قد سجلت سابقاً فادخل من تبويب الدخول بالهاتف والرمز.";return}
- const btn=$("lBtnReg");btn.disabled=true;loginBusy=true;
+ const btn=$("lBtnReg");btn.disabled=true;
  try{
-  const us=await getDoc(doc(db,"users",u.uid));
-  if(!us.exists()||us.data().code!==code){err.textContent="الرمز غير صحيح.";return}
+  await authReady;
   const ref=doc(db,"codes",code),snap=await getDoc(ref);
   if(!snap.exists()){err.textContent="الرمز غير صحيح.";return}
   const c=snap.data();
-  if(c.phone!==phone){err.textContent="هذا الرمز مرتبط برقم هاتف آخر.";return}
-  await updateDoc(ref,{used:true,online:true,lastSeen:serverTimestamp(),usedAt:c.usedAt||serverTimestamp()});
+  if(c.phone&&c.phone!==phone){err.textContent="هذا الرمز مرتبط برقم هاتف آخر.";return}
+  if(c.used&&c.phone!==phone){err.textContent="هذا الحساب مسجل مسبقاً برقم آخر.";return}
+  await updateDoc(ref,{used:true,name:name||c.name,phone,online:true,lastSeen:serverTimestamp(),usedAt:c.usedAt||serverTimestamp()});
   let photo="";
   if($("lPhoto").files[0]){try{photo=await compressImage($("lPhoto").files[0],360,0.78)}catch(e){}}
-  finishLogin({code,uid:u.uid,name:c.name||name,phone,dept:c.dept||$("lDept").value||DEFAULT_DEPTS[0],stage:c.stage||$("lStage").value||"all",section:c.section||$("lSection").value||"all",role:c.role||"student",photo});
- }catch(e){err.textContent=authErrMsg(e)}
- finally{loginBusy=false;btn.disabled=false}
+  me={code,name:c.name||name,phone,dept:c.dept||$("lDept").value||DEFAULT_DEPTS[0],stage:c.stage||$("lStage").value||"all",section:c.section||$("lSection").value||"all",role:c.role||"student",photo};
+  try{localStorage.setItem("me",JSON.stringify(me))}catch(e){}
+  enterStudentShell("home");
+ }catch(e){err.textContent="تعذر إتمام الدخول."}
+ finally{btn.disabled=false}
 }
 async function directCodeLogin(){
  const phone=normPhone($("inPhone").value);
  const code=$("inCode").value.trim().toUpperCase();
  const err=$("inErr");err.textContent="";
  if(!phone){err.textContent="رقم الهاتف غير صحيح.";return}
- if(!validCodeFormat(code)){err.textContent="اكتب رمز الدخول (10 خانات للطالب و12 للكادر، أو 6 خانات للرمز القديم).";return}
- const btn=$("inBtn");btn.disabled=true;loginBusy=true;
- let created=false;
+ if(code.length!==6){err.textContent="اكتب رمز الدخول (6 خانات).";return}
+ const btn=$("inBtn");btn.disabled=true;
  try{
-  created=await signInOrCreate(phone,code);
-  const c=await bindSession(phone,code);
-  finishLogin({code,uid:auth.currentUser.uid,name:c.name||"مستخدم",phone,dept:c.dept||depts[0]||DEFAULT_DEPTS[0],stage:c.stage||"all",section:c.section||"all",role:c.role||"student",photo:(me&&me.code===code&&me.photo)||""});
- }catch(e){
-  await dropSession(created);
-  err.textContent=authErrMsg(e);
- }
- finally{loginBusy=false;btn.disabled=false}
+  await authReady;
+  const ref=doc(db,"codes",code),snap=await getDoc(ref);
+  if(!snap.exists()){err.textContent="الرمز غير صحيح.";return}
+  const c=snap.data();
+  if(c.phone&&c.phone!==phone){err.textContent="رقم الهاتف لا يطابق الرمز.";return}
+  await updateDoc(ref,{used:true,phone,online:true,lastSeen:serverTimestamp(),usedAt:c.usedAt||serverTimestamp()});
+  me={code,name:c.name||"مستخدم",phone,dept:c.dept||depts[0]||DEFAULT_DEPTS[0],stage:c.stage||"all",section:c.section||"all",role:c.role||"student",photo:(me&&me.code===code&&me.photo)||""};
+  try{localStorage.setItem("me",JSON.stringify(me))}catch(e){}
+  enterStudentShell("home");
+ }catch(e){err.textContent="تعذر الدخول."}
+ finally{btn.disabled=false}
 }
 function syncMyFromCodes(){
  if(!me||!me.code||!codes.length)return;
@@ -2721,7 +2638,7 @@ function enterStudentShell(initialTab="home"){
 
 async function adminLogin(){
  try{await signInWithEmailAndPassword(auth,$("adminEmail").value.trim(),$("adminPassword").value);$("aErr").textContent="";$("adminPassword").value=""}
- catch(e){$("aErr").textContent="البريد أو كلمة المرور غير صحيحة. ["+((e&&e.code)||"unknown")+"]"}
+ catch(e){$("aErr").textContent="البريد أو كلمة المرور غير صحيحة."}
 }
 
 function sTab(t){
@@ -3338,7 +3255,6 @@ async function deleteDocByCollection(colName,id){
 }
 
 async function changeUserRole(codeId,newRole){
- if(!isAdminView){alert("تغيير الصلاحيات متاح للأدمن الرئيسي فقط.");return}
  try{
   const data={role:newRole};
   if(!hasSeatBadge(newRole)){
@@ -3522,17 +3438,16 @@ async function removeNotice(id){
  if(!isAdminView&&n&&!canManageNotice(me,n)){alert("لا تملك صلاحية حذف هذا التبليغ.");return}
  if(confirm("حذف هذا التبليغ؟"))await deleteDoc(doc(db,"notices",id)).catch(fail);
 }
-async function removeCode(id){if(!isAdminView){alert("حذف الطلاب متاح للأدمن الرئيسي فقط.");return}if(confirm("حذف هذا الرمز؟\nملاحظة: حساب المستخدم يبقى في Firebase → Authentication، فاحذفه من هناك إن أردت منع دخوله نهائياً."))await deleteDoc(doc(db,"codes",id)).catch(fail)}
-async function resetCode(id){if(!isAdminView){alert("تفريغ الحسابات متاح للأدمن الرئيسي فقط.");return}if(confirm("تفريغ هذا الرمز؟ سيُفكّ ربطه بالحساب ويسجّل المستخدم من جديد بالهاتف والرمز.\n⚠️ إذا ستعطيه رمزاً مختلفاً أو غيّرت هاتفه فاحذف حسابه القديم من Firebase → Authentication أيضاً."))await updateDoc(doc(db,"codes",id),{uid:deleteField(),used:false,online:false,role:"student",seatNumber:deleteField(),examRoom:deleteField(),graduated:deleteField(),name:deleteField(),phone:deleteField(),usedAt:deleteField(),lastSeen:deleteField()}).catch(fail)}
+async function removeCode(id){if(!isAdminView){alert("حذف الطلاب متاح للأدمن الرئيسي فقط.");return}if(confirm("حذف هذا الرمز؟"))await deleteDoc(doc(db,"codes",id)).catch(fail)}
+async function resetCode(id){if(confirm("إعادة الرمز غير مستخدم؟"))await updateDoc(doc(db,"codes",id),{used:false,online:false,role:"student",seatNumber:deleteField(),examRoom:deleteField(),graduated:deleteField(),name:deleteField(),phone:deleteField(),usedAt:deleteField(),lastSeen:deleteField()}).catch(fail)}
 async function genCodes(){
  if(!activeDept){alert("اختر أو أنشئ قسماً أولاً.");return}
  const role=$("gRole").value,stage=role==="rapporteur"?"all":$("gStage").value,section=$("gSection").value,n=Math.min(200,Math.max(1,parseInt($("gCount").value)||0));
  if(!stage||!section){alert("اختر المرحلة والشعبة.");return}
  const ch="ABCDEFGHJKMNPQRSTUVWXYZ23456789",have=new Set(codes.map(c=>c.id)),batch=writeBatch(db);
  const created=[];
- const len=role==="student"?10:12; // الطالب 10 خانات، وبقية الصلاحيات (ممثل/مقرر/مدير قسم/أستاذ) 12 خانة
  for(let i=0;i<n;i++){
-  let c;do{const a=new Uint32Array(len);crypto.getRandomValues(a);c=Array.from(a,x=>ch[x%ch.length]).join("")}while(have.has(c));
+  let c;do{const a=new Uint32Array(6);crypto.getRandomValues(a);c=Array.from(a,x=>ch[x%ch.length]).join("")}while(have.has(c));
   have.add(c);created.push(c);
   batch.set(doc(db,"codes",c),{dept:activeDept,stage,section,role,used:false,createdAt:serverTimestamp()});
  }
@@ -4063,7 +3978,7 @@ function userRowHtml(s){
  const privBtn=((s.role||"student")==="student")&&canSendPrivateNotice(me)?`<button class="act" onclick="startPrivateNoticeForStudent('${esc(s.id)}')">📩 خاص</button>`:"";
  const examTag=(hasSeatBadge(s.role)&&(s.seatNumber||s.examRoom))?`<span class="tag">رقم: ${esc(s.seatNumber||"-")} · ${esc(s.examRoom||"-")}</span>`:"";
  const assignSel=teacherSubjectAssignHtml(s);
- return `<div class="stu"><div><b>${esc(s.name||"مستخدم")}</b> <span class="tag rep">${esc(roleLabel(s.role))}</span> ${badge} ${examTag}<br><span class="meta">شعبة ${esc(s.section||"all")} · <span class="ltr" style="display:inline-block">+${esc(s.phone||"")}</span> · <span class="ltr" style="display:inline-block">${esc(s.id)}</span></span></div>${assignSel}${privBtn}<button class="act" onclick="toggleInlineEditUser('${esc(s.id)}')">✏️ تعديل</button>${roleSelectHtml(s.id,s.role)}${isAdminView?`<button class="del" onclick="resetCode('${esc(s.id)}')">تفريغ</button>`:""}${isAdminView?`<button class="del" onclick="removeCode('${esc(s.id)}')">حذف</button>`:""}${inlineEditPanelHtml(s)}</div>`;
+ return `<div class="stu"><div><b>${esc(s.name||"مستخدم")}</b> <span class="tag rep">${esc(roleLabel(s.role))}</span> ${badge} ${examTag}<br><span class="meta">شعبة ${esc(s.section||"all")} · <span class="ltr" style="display:inline-block">+${esc(s.phone||"")}</span> · <span class="ltr" style="display:inline-block">${esc(s.id)}</span></span></div>${assignSel}${privBtn}<button class="act" onclick="toggleInlineEditUser('${esc(s.id)}')">✏️ تعديل</button>${roleSelectHtml(s.id,s.role)}<button class="del" onclick="resetCode('${esc(s.id)}')">تفريغ</button>${isAdminView?`<button class="del" onclick="removeCode('${esc(s.id)}')">حذف</button>`:""}${inlineEditPanelHtml(s)}</div>`;
 }
 
 function renderDeptPermissions(){
@@ -4211,7 +4126,6 @@ function renderStudent(){
  }
 }
 function roleSelectHtml(codeId,currentRole){
- if(!isAdminView)return "";
  return `<select style="width:auto;padding:5px 8px;font-size:12px;margin:0" onchange="changeUserRole('${esc(codeId)}',this.value)">`+
   Object.entries(ROLES).map(([k,v])=>`<option value="${k}" ${(currentRole||"student")===k?"selected":""}>${v}</option>`).join("")+
   `</select>`;
@@ -4331,29 +4245,15 @@ function startNotices(){
   scheduleRenderStudent();if(isAdminView)renderAdmin();
  },()=>{unsubN=null;setTimeout(()=>{if(auth.currentUser)startNotices()},2000)});
 }
-let codesMode="";
 function startCodes(){
  if(unsubC)return;
- const after=()=>{
+ unsubC=onSnapshot(collection(db,"codes"),snap=>{
+  codes=snap.docs.map(d=>({id:d.id,...d.data()}));
   syncMyFromCodes();
-  const want=isAdminView?"admin":(me&&isDeptLeader(me)?"leader":"self");
-  if(want!==codesMode){if(unsubC){unsubC();unsubC=null}startCodes();return}
   if(me&&currentStudentTab==="perms"&&canManageDeptPerms(me))renderDeptPermissions();
   if(me&&canManageAll(me))scheduleRenderStudent();
   if(isAdminView)renderAdmin();
- };
- const onErr=()=>{unsubC=null};
- /* القواعد: الأدمن يقرأ الكل، المقرر/مدير القسم قسمه فقط، والبقية رمزهم فقط */
- if(isAdminView){
-  codesMode="admin";
-  unsubC=onSnapshot(collection(db,"codes"),snap=>{codes=snap.docs.map(d=>({id:d.id,...d.data()}));after()},onErr);
- }else if(me&&isDeptLeader(me)){
-  codesMode="leader";
-  unsubC=onSnapshot(query(collection(db,"codes"),where("dept","==",me.dept||DEFAULT_DEPTS[0])),snap=>{codes=snap.docs.map(d=>({id:d.id,...d.data()}));after()},onErr);
- }else if(me&&me.code){
-  codesMode="self";
-  unsubC=onSnapshot(doc(db,"codes",me.code),snap=>{codes=snap.exists()?[{id:snap.id,...snap.data()}]:[];after()},onErr);
- }
+ },()=>{unsubC=null});
 }
 function startAcademicStreams(){
  if(!unsubSub)unsubSub=onSnapshot(collection(db,"subjects"),snap=>{
@@ -4367,38 +4267,11 @@ function startAcademicStreams(){
  if(!unsubRm)unsubRm=onSnapshot(collection(db,"exam_rooms"),snap=>{examRooms=snap.docs.map(d=>({id:d.id,...d.data()}));if(me&&currentStudentTab==="perms"&&canManageDeptPerms(me))renderDeptPermissions()},()=>{unsubRm=null});
 }
 
-function startStreams(){startNotices();startCodes();startAcademicStreams()}
-function stopStreams(){
- [unsubN,unsubC,unsubSub,unsubSch,unsubHw,unsubRm].forEach(f=>{try{if(f)f()}catch(e){}});
- unsubN=unsubC=unsubSub=unsubSch=unsubHw=unsubRm=null;codesMode="";
- notices=[];codes=[];subjects=[];schedules=[];homeworks=[];examRooms=[];firstSnap=true;
-}
-
 onAuthStateChanged(auth,async u=>{
- startBrandSync();startAppBannerSync(); /* قراءة الإعدادات مسموحة قبل الدخول (الشعار وقائمة الأقسام) */
- if(!u){
-  stopStreams();isAdminView=false;
-  if(presenceTimer){clearInterval(presenceTimer);presenceTimer=null}
-  show("login");return;
- }
- readyRes();
- if(u.uid===ADMIN_UID){
-  isAdminView=true;me=null;
-  startStreams();renderAdmin();aTab("new");show("admin");return;
- }
- if(!String(u.email||"").endsWith(PHONE_EMAIL_SUFFIX)){
-  /* حساب بريد حقيقي ليس هو الأدمن: غالباً ADMIN_UID غير مضبوط */
-  $("aErr").textContent="هذا الحساب ليس حساب الأدمن. تحقق من ADMIN_UID في index.html وfirestore.rules.";
-  await signOut(auth);show("adminLogin");return;
- }
- isAdminView=false;
- if(loginBusy||pendingReg)return; /* دوال الدخول/التسجيل تُكمل الجلسة بنفسها */
- if(me&&me.uid===u.uid){startStreams();enterStudentShell("home")}
- else{
-  /* جلسة قديمة بلا ملف محلي مطابق: اطلب الدخول من جديد */
-  me=null;try{localStorage.removeItem("me")}catch(e){}
-  await signOut(auth);
- }
+ if(!u){if(unsubN){unsubN();unsubN=null}await signInAnonymously(auth).catch(()=>{});return}
+ readyRes();startBrandSync();startAppBannerSync();startNotices();startCodes();startAcademicStreams();
+ if(!u.isAnonymous){isAdminView=true;renderAdmin();aTab("new");show("admin")}
+ else{isAdminView=false;if(me)enterStudentShell("home");else show("login")}
 });
 
 function isAppInstalled(){
