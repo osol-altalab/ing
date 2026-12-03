@@ -11,7 +11,8 @@ service cloud.firestore {
       return request.auth != null
         && request.auth.token.firebase.sign_in_provider != 'anonymous'
         && request.auth.token.email in [
-          'rwsh2001@gmail.com'
+          'rwsh2001@gmail.com',
+          'ahmedmejbelalnoory@gmail.com'
         ];
     }
 
