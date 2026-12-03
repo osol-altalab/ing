@@ -1411,7 +1411,7 @@ const hasFifthStage=deptName=>{
 const stagesForDept=deptName=>hasFifthStage(deptName)?[...BASE_STAGES,FIFTH_STAGE]:[...BASE_STAGES];
 const roleLabel=r=>ROLES[r]||ROLES.student;
 const hasSeatBadge=r=>["student","rep"].includes(r||"student");
-const MAIN_ADMIN_EMAILS=["rwsh2001@gmail.com"];
+const MAIN_ADMIN_EMAILS=["rwsh2001@gmail.com","ahmedmejbelalnoory@gmail.com"];
 const isAllowedAdminUser=u=>Boolean(u&&!u.isAnonymous&&u.email&&MAIN_ADMIN_EMAILS.includes(String(u.email).trim().toLowerCase()));
 const isStaffRole=r=>["rep","rapporteur","teacher","dept_admin"].includes(r||"student");
 
