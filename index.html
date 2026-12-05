@@ -863,8 +863,13 @@ summary::-webkit-details-marker{display:none}
    <div id="subjectsListView">
     <div id="teacherMySubjectsCard" class="card hidden" style="margin-bottom:12px">
      <h3>📚 موادي (المواد المسؤول عنها)</h3>
-     <p class="meta" style="margin-top:0">أضف موادك بنفسك؛ تظهر لك وحدك في جدولك، وتظهر محاضراتها لمدير القسم والمقرر والطلبة فقط.</p>
-     <label for="tmName">اسم المادة</label>
+     <p class="meta" style="margin-top:0">يمكنك ربط أكثر من مادة بحسابك أو إضافة موادك الجديدة؛ تظهر لك وحدك في جدولك، وتظهر محاضراتها لمدير القسم والمقرر والطلبة فقط.</p>
+     <label for="tmExistingSub">ربط مادة موجودة في القسم بحسابك (متاح ربط أكثر من مادة)</label>
+     <div class="row" style="align-items:center;margin-bottom:8px">
+      <div style="flex:2"><select id="tmExistingSub"></select></div>
+      <div style="flex:1"><button type="button" class="sec" style="margin-top:0" onclick="linkExistingSubjectToTeacher()">🔗 ربط المادة</button></div>
+     </div>
+     <label for="tmName">أو إضافة مادة جديدة</label>
      <input id="tmName" placeholder="أدخل اسم المادة">
      <div class="row">
       <div><label for="tmStage">المرحلة</label><select id="tmStage"></select></div>
@@ -1387,7 +1392,9 @@ let selectedStageTab={admin:"",staff:""};
 let stagePageOpen={admin:false,staff:false};
 let selectedSectionTab={admin:"all",staff:"all"};
 let selectedSubCardTab={admin:"notices",staff:"notices"};
-let editingUserIds=new Set(),openViewersIds=new Set(),recordedViewIds=new Set();
+let editingUserIds=new Set(),openViewersIds=new Set(),openHwViewersIds=new Set();
+let recordedViewIds=new Set(JSON.parse(localStorage.getItem("recordedViewIds")||"[]"));
+let recordedHwViewIds=new Set(JSON.parse(localStorage.getItem("recordedHwViewIds")||"[]"));
 let pendingReactionLocks=new Set();
 let unsubN=null,unsubC=null,unsubBrand=null,unsubSub=null,unsubSch=null,unsubHw=null,unsubRm=null;
 let isAdminView=false,deferred=null,readyRes,audioCtx=null,presenceTimer=null,renderTimer=null;
@@ -1678,28 +1685,24 @@ async function saveSingleStudentField(codeId,fieldName){
  }
 }
 
-async function assignSubjectToTeacher(teacherCodeId,subjectId){
+async function assignSubjectToTeacher(teacherCodeId,subjectId,mode="add"){
  if(!isAdminView){alert("ربط الأستاذ بالمادة متاح للأدمن الرئيسي فقط.");return}
+ if(!subjectId)return;
  const teacherObj=codes.find(c=>c.id===teacherCodeId);
- const deptName=teacherObj?deptOf(teacherObj):(isAdminView?activeDept:(me&&me.dept));
- const deptSubs=subjects.filter(s=>deptOf(s)===deptName);
+ const s=subjects.find(x=>x.id===subjectId);
+ if(!s)return;
  try{
-  const batch=writeBatch(db);
-  for(const s of deptSubs){
-   const prevList=Array.isArray(s.assignedTeachers)?s.assignedTeachers.filter(x=>x!==teacherCodeId):[];
-   const shouldHave=(s.id===subjectId);
-   const nextList=shouldHave?[...prevList,teacherCodeId]:prevList;
-   const updateObj={assignedTeachers:nextList};
-   if(shouldHave){
-    updateObj.assignedTeacherCode=teacherCodeId;
-    if(teacherObj&&teacherObj.name)updateObj.teacher=teacherObj.name;
-   }else if(s.assignedTeacherCode===teacherCodeId){
-    updateObj.assignedTeacherCode="";
-   }
-   batch.update(doc(db,"subjects",s.id),updateObj);
+  const prevList=Array.isArray(s.assignedTeachers)?s.assignedTeachers.filter(x=>x!==teacherCodeId):[];
+  const nextList=mode==="remove"?prevList:[...prevList,teacherCodeId];
+  const updateObj={assignedTeachers:nextList};
+  if(mode==="add"){
+   updateObj.assignedTeacherCode=teacherCodeId;
+   if(teacherObj&&teacherObj.name)updateObj.teacher=teacherObj.name;
+  }else if(s.assignedTeacherCode===teacherCodeId){
+   updateObj.assignedTeacherCode=nextList[0]||"";
   }
-  await batch.commit();
-  alert(subjectId?"تم ربط الأستاذ بالمادة بنجاح.":"تم إلغاء ربط الأستاذ بالمادة.");
+  await updateDoc(doc(db,"subjects",s.id),updateObj);
+  alert(mode==="remove"?"تم إلغاء ربط المادة عن الأستاذ.":"تم ربط المادة بالأستاذ بنجاح.");
  }catch(e){alert("تعذر حفظ ربط المادة بالأستاذ.")}
 }
 
@@ -1707,12 +1710,15 @@ function teacherSubjectAssignHtml(stu){
  if((stu.role||"student")!=="teacher")return "";
  const deptName=deptOf(stu);
  const deptSubs=subjects.filter(s=>deptOf(s)===deptName);
- const currentSub=deptSubs.find(s=>{
+ const linked=deptSubs.filter(s=>{
   const list=Array.isArray(s.assignedTeachers)?s.assignedTeachers:[];
   return list.includes(stu.id)||s.assignedTeacherCode===stu.id;
  });
- const opts='<option value="">-- ربط بمادة --</option>'+deptSubs.map(s=>`<option value="${esc(s.id)}" ${currentSub&&currentSub.id===s.id?"selected":""}>${esc(s.name)} (${esc(s.stage||"كل المراحل")})</option>`).join("");
- return `<select style="width:auto;max-width:210px;padding:5px 8px;font-size:12px;margin:0" onchange="assignSubjectToTeacher('${esc(stu.id)}',this.value)">${opts}</select>`;
+ const unlinked=deptSubs.filter(s=>!linked.some(x=>x.id===s.id));
+ const chips=linked.map(s=>`<span class="tag" style="display:inline-flex;align-items:center;gap:4px">${esc(s.name)} <button type="button" class="del inline-sm" style="padding:1px 5px!important;font-size:10px!important" onclick="assignSubjectToTeacher('${esc(stu.id)}','${esc(s.id)}','remove')" title="إلغاء الربط">✕</button></span>`).join("");
+ const opts='<option value="">+ ربط مادة إضافية...</option>'+unlinked.map(s=>`<option value="${esc(s.id)}">${esc(s.name)} (${esc(s.stage||"كل المراحل")})</option>`).join("");
+ const sel=unlinked.length?`<select style="width:auto;max-width:210px;padding:5px 8px;font-size:12px;margin:0" onchange="if(this.value){assignSubjectToTeacher('${esc(stu.id)}',this.value,'add');this.value='';}">${opts}</select>`:"";
+ return `<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center">${chips}${sel}</div>`;
 }
 
 function inlineEditPanelHtml(stu){
@@ -2139,27 +2145,89 @@ function updateBellUI(){
  $("bellList").innerHTML=mine.slice(0,5).map(n=>`<div class="bell-item" onclick="$('bellPop').classList.add('hidden');sTab('notices')"><b>${esc(n.title)}</b><div class="meta">${esc(n.date)}</div></div>`).join("")||'<div class="meta">لا توجد تنبيهات</div>';
 }
 
+function uniqueViewsList(views){
+ const arr=Array.isArray(views)?views:[];
+ const seen=new Set();
+ const out=[];
+ for(const v of arr){
+  if(!v)continue;
+  const k=String(v.code||v.name||"").trim().toUpperCase();
+  if(!k||seen.has(k))continue;
+  seen.add(k);
+  out.push(v);
+ }
+ return out;
+}
 async function recordNoticeView(noticeId){
  if(!noticeId||!me||!me.code)return;
- if(recordedViewIds.has(noticeId))return;
- const n=notices.find(x=>x.id===noticeId);
- const existingViews=Array.isArray(n&&n.views)?n.views:[];
- if(existingViews.some(v=>v.code===me.code)){
-  recordedViewIds.add(noticeId);
-  return;
- }
- recordedViewIds.add(noticeId);
+ const myCode=String(me.code).trim().toUpperCase();
+ const viewKey=myCode+":"+noticeId;
+ if(recordedViewIds.has(viewKey))return;
+ recordedViewIds.add(viewKey);
+ try{localStorage.setItem("recordedViewIds",JSON.stringify([...recordedViewIds].slice(-400)))}catch(e){}
  try{
   await authReady;
+  const snap=await getDoc(doc(db,"notices",noticeId));
+  if(!snap.exists())return;
+  const existingViews=Array.isArray(snap.data().views)?snap.data().views:[];
+  if(existingViews.some(v=>v&&String(v.code||"").trim().toUpperCase()===myCode))return;
   await updateDoc(doc(db,"notices",noticeId),{
    views:arrayUnion({
-    code:me.code,
+    code:myCode,
     name:me.name||"مستخدم",
     role:roleLabel(me.role),
     time:new Date().toLocaleString("ar-IQ")
    })
   });
- }catch(e){recordedViewIds.delete(noticeId)}
+ }catch(e){
+  recordedViewIds.delete(viewKey);
+  try{localStorage.setItem("recordedViewIds",JSON.stringify([...recordedViewIds].slice(-400)))}catch(_){}
+ }
+}
+async function recordHomeworkView(hwId){
+ if(!hwId||!me||!me.code)return;
+ const myCode=String(me.code).trim().toUpperCase();
+ const viewKey=myCode+":"+hwId;
+ if(recordedHwViewIds.has(viewKey))return;
+ recordedHwViewIds.add(viewKey);
+ try{localStorage.setItem("recordedHwViewIds",JSON.stringify([...recordedHwViewIds].slice(-400)))}catch(e){}
+ try{
+  await authReady;
+  const snap=await getDoc(doc(db,"homeworks",hwId));
+  if(!snap.exists())return;
+  const existingViews=Array.isArray(snap.data().views)?snap.data().views:[];
+  if(existingViews.some(v=>v&&String(v.code||"").trim().toUpperCase()===myCode))return;
+  await updateDoc(doc(db,"homeworks",hwId),{
+   views:arrayUnion({
+    code:myCode,
+    name:me.name||"مستخدم",
+    role:roleLabel(me.role),
+    time:new Date().toLocaleString("ar-IQ")
+   })
+  });
+ }catch(e){
+  recordedHwViewIds.delete(viewKey);
+  try{localStorage.setItem("recordedHwViewIds",JSON.stringify([...recordedHwViewIds].slice(-400)))}catch(_){}
+ }
+}
+function toggleHwViewersList(hwId){
+ if(!isAdminView||!hwId)return;
+ if(openHwViewersIds.has(hwId))openHwViewersIds.delete(hwId);
+ else openHwViewersIds.add(hwId);
+ renderAdmin();
+}
+function hwViewersHtml(h){
+ if(!isAdminView)return "";
+ const viewsList=uniqueViewsList(h.views);
+ const btn=`<button type="button" class="viewers-btn" style="margin-top:6px" onclick="toggleHwViewersList('${esc(h.id)}')">👀 من شاهد (${viewsList.length})</button>`;
+ let panel="";
+ if(openHwViewersIds.has(h.id)){
+  const rows=viewsList.length
+   ?viewsList.map(v=>`<div class="viewer-row"><span><b>${esc(v.name||"مستخدم")}</b> <span class="meta">(${esc(v.role||"")})</span></span><span class="meta">${esc(v.time||"")}</span></div>`).join("")
+   :'<div class="meta">لا توجد مشاهدات مسجلة بعد.</div>';
+  panel=`<div class="viewers-box"><b>قائمة من شاهدوا الواجب (${viewsList.length}):</b>${rows}</div>`;
+ }
+ return btn+panel;
 }
 
 function toggleNoticeText(id){
@@ -3725,7 +3793,7 @@ function reactionsAndViewersHtml(n){
  let viewersBtn="";
  let viewersPanel="";
  if(isAdminView){
-  const viewsList=Array.isArray(n.views)?n.views:[];
+  const viewsList=uniqueViewsList(n.views);
   viewersBtn=`<button type="button" class="viewers-btn" onclick="toggleViewersList('${esc(n.id)}')">👀 من شاهد (${viewsList.length})</button>`;
   if(openViewersIds.has(n.id)){
    const rows=viewsList.length
@@ -3767,7 +3835,7 @@ const noticeCard=(n,viewerRole="student")=>{
  const isOpen=expandedIds.has(n.id);
  const isPriv=n.channel==="private_student";
  const privTag=isPriv?'<span class="tag priv">📩 تبليغ خاص</span>':"";
- const viewsCount=Array.isArray(n.views)?n.views.length:0;
+ const viewsCount=uniqueViewsList(n.views).length;
  const viewsBadge=canSeeViewStats(me)?`<span class="tag view">👁️ ${viewsCount} مشاهدة</span>`:"";
  const mgr=canManageNotice(me,n)?`<div class="card-actions notice-details-extra"><button class="act" onclick="${isAdminView?`editAdminNotice('${esc(n.id)}')`:`editRepNotice('${esc(n.id)}')`}">تعديل</button><button class="del" onclick="removeNotice('${esc(n.id)}')">حذف</button></div>`:"";
  const openBtnLabel=isOpen?"إغلاق ▲":"فتح التبليغ ▼";
@@ -3871,6 +3939,33 @@ async function addTeacherOwnSubject(){
   alert("تمت إضافة المادة إلى حسابك.");
  }catch(e){console.error(e);alert("تعذر إضافة المادة.\n("+errMsg(e)+")")}
 }
+async function linkExistingSubjectToTeacher(){
+ if(!isTeacherView()||!me||!me.code)return;
+ const subId=$("tmExistingSub")?$("tmExistingSub").value:"";
+ if(!subId){alert("اختر مادة من القائمة لربطها بحسابك.");return}
+ try{
+  await authReady;
+  await updateDoc(doc(db,"subjects",subId),{
+   assignedTeachers:arrayUnion(me.code),
+   assignedTeacherCode:me.code
+  });
+  alert("تم ربط المادة بحسابك بنجاح.");
+ }catch(e){alert("تعذر ربط المادة بحسابك.")}
+}
+async function unlinkTeacherOwnSubject(subId){
+ if(!isTeacherView()||!me||!me.code)return;
+ const s=subjects.find(x=>x.id===subId);
+ if(!s)return;
+ if(!confirm("إلغاء ربط هذه المادة من حسابك؟"))return;
+ const myCode=String(me.code).trim().toUpperCase();
+ const nextList=(Array.isArray(s.assignedTeachers)?s.assignedTeachers:[]).filter(x=>String(x).trim().toUpperCase()!==myCode);
+ const upd={assignedTeachers:nextList};
+ if(String(s.assignedTeacherCode||"").trim().toUpperCase()===myCode)upd.assignedTeacherCode=nextList[0]||"";
+ try{
+  await authReady;
+  await updateDoc(doc(db,"subjects",subId),upd);
+ }catch(e){alert("تعذر إلغاء ربط المادة.")}
+}
 function renderTeacherMySubjects(){
  const card=$("teacherMySubjectsCard");
  if(!card)return;
@@ -3878,7 +3973,18 @@ function renderTeacherMySubjects(){
  card.classList.toggle("hidden",!on);
  if(!on)return;
  const list=teacherOwnSubjects();
- $("teacherMySubjectsList").innerHTML=list.map(s=>`<div class="stu"><div><b>📘 ${esc(s.name)}</b><br><span class="meta">${esc(target(s))}</span></div><button class="del inline-sm" onclick="deleteDocByCollection('subjects','${esc(s.id)}')">حذف</button></div>`).join("")||'<div class="meta">لم تضف أي مادة بعد. أضف موادك لتظهر في جدولك.</div>';
+ const myDept=me.dept||DEFAULT_DEPTS[0];
+ const linkedIds=new Set(list.map(x=>x.id));
+ const avail=subjects.filter(s=>deptOf(s)===myDept&&!linkedIds.has(s.id));
+ if($("tmExistingSub")){
+  $("tmExistingSub").innerHTML=avail.length?('<option value="">-- اختر مادة لربطها --</option>'+avail.map(s=>`<option value="${esc(s.id)}">${esc(s.name)} (${esc(target(s))})</option>`).join("")):'<option value="">لا توجد مواد أخرى غير مربوطة في القسم</option>';
+ }
+ const myCode=String(me.code||"").trim().toUpperCase();
+ $("teacherMySubjectsList").innerHTML=list.map(s=>{
+  const isOwner=String(s.authorCode||"").trim().toUpperCase()===myCode;
+  const actBtn=isOwner?`<button class="del inline-sm" onclick="deleteDocByCollection('subjects','${esc(s.id)}')">حذف</button>`:`<button class="sec inline-sm" onclick="unlinkTeacherOwnSubject('${esc(s.id)}')">إلغاء الربط</button>`;
+  return `<div class="stu"><div><b>📘 ${esc(s.name)}</b><br><span class="meta">${esc(target(s))}</span></div>${actBtn}</div>`;
+ }).join("")||'<div class="meta">لم تضف أي مادة بعد. اربط موادك أو أضفها لتظهر في جدولك.</div>';
 }
 
 function renderSubjects(){
@@ -3909,9 +4015,9 @@ function renderSubjects(){
  $("homeworksList").innerHTML=hws.map(h=>{
   const editBtn=canManageItem(me,h)?`<button class="act inline-sm" onclick="editHomeworkItem('${esc(h.id)}')">تعديل</button>`:"";
   const delBtn=canManageItem(me,h)?`<button class="del inline-sm" onclick="deleteDocByCollection('homeworks','${esc(h.id)}')">حذف</button>`:"";
-  return `<div class="hw-card" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+  return `<div class="hw-card" style="display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer" onclick="recordHomeworkView('${esc(h.id)}')">
    <div style="min-width:0"><b>${esc(h.title)}</b> <span class="tag">${esc(h.subjectName||"واجب")}</span><div class="meta">⏰ الموعد: ${esc(h.due||"")} · ${esc(target(h))}</div></div>
-   <div class="day-card-actions">${editBtn}${delBtn}</div>
+   <div class="day-card-actions" onclick="event.stopPropagation()">${editBtn}${delBtn}</div>
   </div>`;
  }).join("")||empty("لا توجد واجبات نشطة حالياً.");
 }
@@ -4136,7 +4242,7 @@ function renderStudent(){
   const mgrList=notices.filter(n=>n.channel!=="private_student"&&deptOf(n)===(me.dept||DEFAULT_DEPTS[0])&&canManageNotice(me,n));
   $("repNotices").innerHTML=mgrList.map(n=>{
    const isOpen=expandedIds.has(n.id);
-   const viewsCount=Array.isArray(n.views)?n.views.length:0;
+   const viewsCount=uniqueViewsList(n.views).length;
    return `<div class="card notice ${n.priority||"normal"} ${isOpen?"open":""}">
     <div>${n.priority==="important"?'<span class="tag imp">📌 مهم</span>':""}${n.author?`<span class="tag">${esc(n.author)}</span>`:""}${canSeeViewStats(me)?`<span class="tag view">👁️ ${viewsCount} مشاهدة</span>`:""}</div>
     <div class="notice-head-row">
@@ -4155,7 +4261,7 @@ function renderStudent(){
    const privList=notices.filter(n=>n.channel==="private_student"&&deptOf(n)===(me.dept||DEFAULT_DEPTS[0]));
    $("repPrivateNotices").innerHTML=privList.map(n=>{
     const isOpen=expandedIds.has(n.id);
-    const viewsCount=Array.isArray(n.views)?n.views.length:0;
+    const viewsCount=uniqueViewsList(n.views).length;
     return `<div class="card notice private ${isOpen?"open":""}">
      <div><span class="tag priv">📩 خاص</span>${n.author?`<span class="tag">${esc(n.author)}</span>`:""}<span class="tag view">👁️ ${viewsCount} مشاهدة</span></div>
      <div class="notice-head-row">
@@ -4211,7 +4317,7 @@ function renderAdmin(){
    const filesHtml=(Array.isArray(s.files)?s.files:[]).map((f,i)=>`<div class="att-box"><span class="meta">📎 ${esc(f.name||"ملف")}</span><div style="display:flex;gap:5px"><button class="act inline-sm" onclick="openSubjectFile('${esc(s.id)}',${i})">فتح</button><button class="del inline-sm" onclick="removeSubjectFile('${esc(s.id)}',${i})">حذف</button></div></div>`).join("");
    return `<div class="subj-card" style="cursor:default;align-items:flex-start"><div class="subj-ico">📚</div><div class="subj-body"><b>${esc(s.name)}</b><span>👨‍🏫 ${esc(s.teacher||"")} · ${esc(target(s))}</span>${filesHtml}</div><div class="day-card-actions"><button class="act inline-sm" onclick="editAdminSubject('${esc(s.id)}')">تعديل</button><button class="del inline-sm" onclick="deleteDocByCollection('subjects','${esc(s.id)}')">حذف</button></div></div>`;
   }).join("")||empty("لا توجد محاضرات في هذا القسم.");
-  const hwListHtml=deptHomeworks.map(h=>`<div class="hw-card" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div style="min-width:0"><b>${esc(h.title)}</b> <span class="tag">${esc(h.subjectName||"واجب")}</span><div class="meta">⏰ ${esc(h.due||"")} · ${esc(target(h))}</div></div><div class="day-card-actions"><button class="act inline-sm" onclick="editAdminHomework('${esc(h.id)}')">تعديل</button><button class="del inline-sm" onclick="deleteDocByCollection('homeworks','${esc(h.id)}')">حذف</button></div></div>`).join("")||empty("لا توجد واجبات في هذا القسم.");
+  const hwListHtml=deptHomeworks.map(h=>`<div class="hw-card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div style="min-width:0"><b>${esc(h.title)}</b> <span class="tag">${esc(h.subjectName||"واجب")}</span><div class="meta">⏰ ${esc(h.due||"")} · ${esc(target(h))}</div></div><div class="day-card-actions"><button class="act inline-sm" onclick="editAdminHomework('${esc(h.id)}')">تعديل</button><button class="del inline-sm" onclick="deleteDocByCollection('homeworks','${esc(h.id)}')">حذف</button></div></div>${hwViewersHtml(h)}</div>`).join("")||empty("لا توجد واجبات في هذا القسم.");
   const scListHtml=(()=>{
    const stages=[...new Set(deptSchedules.map(sc=>sc.stage||"all"))].sort((x,y)=>stageRank(x)-stageRank(y));
    const di=d=>{const i=DAYS.indexOf(d);return i<0?99:i};
@@ -4229,7 +4335,7 @@ function renderAdmin(){
  $("aNotices").innerHTML=`<div class="adm-feed-grid">`+(deptNotices.map(n=>{
   const isOpen=expandedIds.has(n.id);
   const isPriv=n.channel==="private_student";
-  const viewsCount=Array.isArray(n.views)?n.views.length:0;
+  const viewsCount=uniqueViewsList(n.views).length;
   return `<div class="card notice ${isPriv?"private":(n.priority||"normal")} ${isOpen?"open":""}">
    <div>${isPriv?'<span class="tag priv">📩 خاص</span>':""}${n.priority==="important"?'<span class="tag imp">📌 مهم</span>':""}${n.author?`<span class="tag">${esc(n.author)}</span>`:""}<span class="tag view">👁️ ${viewsCount} مشاهدة</span></div>
    <div class="notice-head-row">
@@ -4334,7 +4440,7 @@ function startAcademicStreams(){
   if(activeSubjectId&&me&&currentStudentTab==="subjects")openSubjectDetail(activeSubjectId);
  },()=>{unsubSub=null});
  if(!unsubSch)unsubSch=onSnapshot(collection(db,"schedules"),snap=>{schedules=snap.docs.map(d=>({id:d.id,...d.data()}));scheduleRenderStudent();if(isAdminView)renderAdmin()},()=>{unsubSch=null});
- if(!unsubHw)unsubHw=onSnapshot(collection(db,"homeworks"),snap=>{homeworks=snap.docs.map(d=>({id:d.id,...d.data()}));scheduleRenderStudent();if(isAdminView)renderAdmin()},()=>{unsubHw=null});
+ if(!unsubHw)unsubHw=onSnapshot(collection(db,"homeworks"),snap=>{homeworks=snap.docs.map(d=>{const x=d.data();return isAdminView?{id:d.id,...x}:{id:d.id,...x,views:[]}});scheduleRenderStudent();if(isAdminView)renderAdmin()},()=>{unsubHw=null});
  if(!unsubRm)unsubRm=onSnapshot(collection(db,"exam_rooms"),snap=>{examRooms=snap.docs.map(d=>({id:d.id,...d.data()}));if(me&&currentStudentTab==="perms"&&canManageDeptPerms(me))renderDeptPermissions()},()=>{unsubRm=null});
 }
 
@@ -4487,7 +4593,7 @@ async function removeAppBanner(){
  }catch(e){alert("تعذر حذف البنر.\n("+errMsg(e)+")")}
 }
 Object.assign(window,{saveAppBanner,removeAppBanner,toggleAppBanner});
-Object.assign(window,{stuPanelSearchRun,show,switchAuthMode,toggleSecretVisibility,requestWhatsAppCode,completeRegistration,directCodeLogin,adminLogin,logout,sTab,aTab,setFilter,onLoginDeptChange,onDeptChange,toggleStageForRole,toggleHomeSchedule,addNewDept,renameActiveDept,deleteActiveDept,saveActiveDeptLogo,saveDeptLogoFromManager,changeUserRole,assignSubjectToTeacher,addTeacherOwnSubject,toggleInlineEditUser,saveSingleStudentField,promoteStageStudents,addExamRoomItem,assignSeatsAndRooms,exportExamSeatsExcel,exportExamSeatsImage,startPrivateNoticeForStudent,publish,editAdminNotice,resetAdmForm,repPublish,editRepNotice,resetRepForm,removeNoticeAttachment,removeSubjectFile,editSubjectItem,resetSubjectForm,editHomeworkItem,resetHomeworkForm,editScheduleItem,resetScheduleForm,saveAdminSubject,editAdminSubject,resetAdminSubjectForm,saveAdminHomework,editAdminHomework,resetAdminHomeworkForm,saveAdminSchedule,editAdminSchedule,resetAdminScheduleForm,addSubjectItem,attachFileToSubject,addSubjectNoticeItem,openSubjectDetail,closeSubjectDetail,openSubjectFile,addHomeworkItem,addScheduleItem,selectScheduleDay,deleteDocByCollection,removeNotice,removeCode,resetCode,genCodes,sendSingleCodeWhatsApp,sendCodesWhatsApp,copyCodes,saveBrandSettings,resetLoginBannerImage,updateStudentPhoto,installApp,toggleBell,toggleSound,openAttachment,clearLocalFiles,toggleNoticeText,renderDeptPermissions,selectStageForMgmt,openStageStandalonePage,closeStageStandalonePage,selectSectionForMgmt,selectSubCardForMgmt,submitPrivateReply,toggleNoticeReaction,toggleViewersList});
+Object.assign(window,{linkExistingSubjectToTeacher,unlinkTeacherOwnSubject,recordHomeworkView,toggleHwViewersList,stuPanelSearchRun,show,switchAuthMode,toggleSecretVisibility,requestWhatsAppCode,completeRegistration,directCodeLogin,adminLogin,logout,sTab,aTab,setFilter,onLoginDeptChange,onDeptChange,toggleStageForRole,toggleHomeSchedule,addNewDept,renameActiveDept,deleteActiveDept,saveActiveDeptLogo,saveDeptLogoFromManager,changeUserRole,assignSubjectToTeacher,addTeacherOwnSubject,toggleInlineEditUser,saveSingleStudentField,promoteStageStudents,addExamRoomItem,assignSeatsAndRooms,exportExamSeatsExcel,exportExamSeatsImage,startPrivateNoticeForStudent,publish,editAdminNotice,resetAdmForm,repPublish,editRepNotice,resetRepForm,removeNoticeAttachment,removeSubjectFile,editSubjectItem,resetSubjectForm,editHomeworkItem,resetHomeworkForm,editScheduleItem,resetScheduleForm,saveAdminSubject,editAdminSubject,resetAdminSubjectForm,saveAdminHomework,editAdminHomework,resetAdminHomeworkForm,saveAdminSchedule,editAdminSchedule,resetAdminScheduleForm,addSubjectItem,attachFileToSubject,addSubjectNoticeItem,openSubjectDetail,closeSubjectDetail,openSubjectFile,addHomeworkItem,addScheduleItem,selectScheduleDay,deleteDocByCollection,removeNotice,removeCode,resetCode,genCodes,sendSingleCodeWhatsApp,sendCodesWhatsApp,copyCodes,saveBrandSettings,resetLoginBannerImage,updateStudentPhoto,installApp,toggleBell,toggleSound,openAttachment,clearLocalFiles,toggleNoticeText,renderDeptPermissions,selectStageForMgmt,openStageStandalonePage,closeStageStandalonePage,selectSectionForMgmt,selectSubCardForMgmt,submitPrivateReply,toggleNoticeReaction,toggleViewersList});
 </script>
 <script>
 (function(){
