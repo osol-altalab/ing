@@ -233,26 +233,38 @@ button.del.inline-sm{width:auto;margin:0;padding:6px 11px;font-size:12px;border-
 .notice.open .notice-body,.notice.open .notice-details-extra{display:block}
 .notice.open .card-actions.notice-details-extra{display:flex}
 
-/* صورة التبليغ صغيرة قبل الفتح وتكبر عند فتح التبليغ */
+/* الصور مخفية وتظهر فقط عند الدخول إلى التفاصيل */
 .att-img{
+ display:none;
  width:100%;
- height:84px;
- max-height:84px;
- object-fit:cover;
- border-radius:12px;
- margin-top:8px;
- cursor:pointer;
- display:block;
- transition:max-height .28s ease,height .28s ease,box-shadow .2s ease;
- border:1px solid var(--line)
-}
-.notice.open .att-img{
  height:auto;
  max-height:460px;
  object-fit:contain;
  background:#f7fafb;
+ border-radius:12px;
+ margin-top:8px;
+ cursor:pointer;
+ border:1px solid var(--line);
  box-shadow:0 8px 20px rgba(20,70,84,.12)
 }
+.notice.open .att-img{display:block}
+.img-gallery{display:none;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:8px;margin-top:10px}
+.notice.open .img-gallery,.hw-card.open .img-gallery,.lec-card.open .img-gallery{display:grid}
+.img-thumb-card{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#f7fafb;display:flex;flex-direction:column}
+.img-thumb-card img{width:100%;height:126px;object-fit:cover;cursor:pointer;display:block}
+.img-thumb-card .img-dl-bar{padding:5px 7px;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:11px}
+.img-protected{user-select:none;-webkit-user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none}
+.hw-details,.lec-details{display:none;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line)}
+.hw-card.open .hw-details,.lec-card.open .lec-details{display:block}
+.lec-card{background:#fff;border:1px solid var(--line);border-right:4px solid var(--navy);border-radius:14px;padding:12px;margin-bottom:9px}
+.acad-subtabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px;padding:6px;background:#fff;border:1px solid #dde7ea;border-radius:14px}
+.acad-subtabs button{width:auto;margin:0;flex:1 1 110px;padding:8px 10px;font-size:12.5px;border-radius:10px;background:#f4f8f9;color:var(--navy2);box-shadow:none;border:1px solid transparent}
+.acad-subtabs button.on{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;box-shadow:0 4px 12px rgba(20,70,84,.2)}
+.img-modal{position:fixed;inset:0;z-index:120;background:rgba(10,20,26,.88);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px}
+.img-modal-box{max-width:min(94vw,760px);max-height:90vh;background:#fff;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.img-modal-box img{max-width:100%;max-height:74vh;object-fit:contain;background:#111;display:block}
+.img-modal-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:#fff;border-top:1px solid var(--line)}
+.img-modal-bar button{width:auto;margin:0;padding:7px 14px;font-size:12.5px}
 
 .tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;background:var(--soft);color:var(--navy2);margin-inline-end:4px}
 .tag.imp{background:#ffedd5;color:var(--imp)}
@@ -887,32 +899,61 @@ summary::-webkit-details-marker{display:none}
     <div id="homeworksList"></div>
 
     <div id="manageSubjHwCard" class="card hidden" style="margin-top:14px">
-     <h3 id="subjFormHeading">➕ إضافة محاضرة / مادة أو واجب</h3>
+     <h3 id="subjFormHeading">📚 إضافة / تعديل مادة دراسية</h3>
      <input type="hidden" id="subEditId">
-     <label for="subName">اسم المادة / المحاضرة</label>
-     <input id="subName" placeholder="أدخل اسم المادة أو المحاضرة">
+     <label for="subName">اسم المادة الدراسية</label>
+     <input id="subName" placeholder="أدخل اسم المادة الدراسية">
      <label for="subTeacher">اسم التدريسي / الأستاذ</label>
      <input id="subTeacher" placeholder="أدخل اسم التدريسي">
      <div class="row" id="subTargetRow">
       <div><label for="subStage">المرحلة</label><select id="subStage"></select></div>
       <div><label for="subSection">الشعبة</label><select id="subSection"></select></div>
      </div>
-     <label for="subFile">ملف محاضرة أو منهج (صورة، PDF، Word، PowerPoint - حتى 10MB)</label>
+     <label for="subFile">ملف منهج عام (اختياري - حتى 10MB)</label>
      <input id="subFile" type="file" accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation">
      <div class="row">
-      <button id="subSaveBtn" onclick="addSubjectItem()">حفظ المحاضرة / المادة</button>
+      <button id="subSaveBtn" onclick="addSubjectItem()">حفظ المادة الدراسية</button>
       <button id="subCancelBtn" class="sec hidden" onclick="resetSubjectForm()">إلغاء التعديل</button>
      </div>
 
      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0 10px">
-     <h3 id="hwFormHeading">📌 إضافة واجب دراسي</h3>
+     <h3 id="lecFormHeading">📖 إضافة / تعديل محاضرة لمادة</h3>
+     <input type="hidden" id="lecEditId">
+     <input type="hidden" id="lecEditSubId">
+     <label for="lecSubjectSelect">اختر المادة الدراسية</label>
+     <select id="lecSubjectSelect"></select>
+     <label for="lecTitle">عنوان المحاضرة</label>
+     <input id="lecTitle" placeholder="مثال: المحاضرة الأولى - مقدمة">
+     <label for="lecNotes">تفاصيل / ملاحظات المحاضرة (اختياري)</label>
+     <textarea id="lecNotes" rows="2" placeholder="اكتب تفاصيل المحاضرة"></textarea>
+     <label for="lecImages">صور المحاضرة (يمكن اختيار أكثر من صورة - مخفية حتى فتح التفاصيل)</label>
+     <input id="lecImages" type="file" accept="image/*" multiple>
+     <label for="lecFile">ملف المحاضرة (PDF، Word، PowerPoint - اختياري)</label>
+     <input id="lecFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation">
+     <label for="lecAllowDl">صلاحية الصور والمرفقات عند الطالب</label>
+     <select id="lecAllowDl"><option value="1">📥 قابل للتنزيل</option><option value="0">👁️ للاطلاع فقط (بدون تنزيل)</option></select>
+     <div class="row">
+      <button id="lecSaveBtn" onclick="saveLectureItem()">نشر المحاضرة</button>
+      <button id="lecCancelBtn" class="sec hidden" onclick="resetLectureForm()">إلغاء التعديل</button>
+     </div>
+
+     <hr style="border:0;border-top:1px solid var(--line);margin:14px 0 10px">
+     <h3 id="hwFormHeading">📝 إضافة / تعديل واجب لمادة</h3>
      <input type="hidden" id="hwEditId">
-     <label for="hwSubjectSelect">المادة المربوطة / المتاحة</label>
+     <label for="hwSubjectSelect">المادة الدراسية</label>
      <select id="hwSubjectSelect"></select>
      <label for="hwTitle">عنوان الواجب / المطلوب</label>
      <input id="hwTitle" placeholder="أدخل عنوان الواجب">
      <label for="hwDue">الموعد النهائي</label>
      <input id="hwDue" placeholder="أدخل الموعد النهائي">
+     <label for="hwDesc">تفاصيل الواجب (اختياري)</label>
+     <textarea id="hwDesc" rows="2" placeholder="اكتب تعليمات الواجب"></textarea>
+     <label for="hwImages">صور الواجب (يمكن اختيار أكثر من صورة - مخفية حتى فتح التفاصيل)</label>
+     <input id="hwImages" type="file" accept="image/*" multiple>
+     <label for="hwFile">ملف مرفق للواجب (اختياري)</label>
+     <input id="hwFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation">
+     <label for="hwAllowDl">صلاحية الصور والمرفقات عند الطالب</label>
+     <select id="hwAllowDl"><option value="1">📥 قابل للتنزيل</option><option value="0">👁️ للاطلاع فقط (بدون تنزيل)</option></select>
      <div class="row">
       <button id="hwSaveBtn" class="sec" onclick="addHomeworkItem()">نشر الواجب</button>
       <button id="hwCancelBtn" class="sec hidden" onclick="resetHomeworkForm()">إلغاء التعديل</button>
@@ -978,8 +1019,12 @@ summary::-webkit-details-marker{display:none}
     </div>
     <label for="rPriority">الأهمية</label>
     <select id="rPriority"><option value="normal">تبليغ عادي</option><option value="important">تبليغ مهم</option></select>
-    <label for="rFile">مرفق (صورة، PDF، Word، PowerPoint - حتى 10MB)</label>
+    <label for="rImages">صور التبليغ (يمكن اختيار أكثر من صورة - مخفية حتى فتح التفاصيل)</label>
+    <input id="rImages" type="file" accept="image/*" multiple>
+    <label for="rFile">مرفق ملف (PDF، Word، PowerPoint، أو صورة - حتى 10MB)</label>
     <input id="rFile" type="file" accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation">
+    <label for="rAllowDl">صلاحية الصور والمرفقات عند الطالب</label>
+    <select id="rAllowDl"><option value="1">📥 قابل للتنزيل</option><option value="0">👁️ للاطلاع فقط (بدون تنزيل)</option></select>
     <div id="rFileNote" class="meta"></div>
     <button id="rPubBtn" onclick="repPublish()">نشر التبليغ</button>
     <button id="rCancelBtn" class="sec hidden" onclick="resetRepForm()">إلغاء التعديل</button>
@@ -1177,8 +1222,12 @@ summary::-webkit-details-marker{display:none}
      </div>
      <label for="priority">الأهمية</label>
      <select id="priority"><option value="normal">تبليغ عادي</option><option value="important">تبليغ مهم</option></select>
-     <label for="aFile">مرفق (صورة، PDF، Word، PowerPoint - حتى 10MB)</label>
+     <label for="aImages">صور التبليغ (يمكن اختيار أكثر من صورة - مخفية حتى فتح التفاصيل)</label>
+     <input id="aImages" type="file" accept="image/*" multiple>
+     <label for="aFile">مرفق ملف (PDF، Word، PowerPoint، أو صورة - حتى 10MB)</label>
      <input id="aFile" type="file" accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation">
+     <label for="aAllowDl">صلاحية الصور والمرفقات عند الطالب</label>
+     <select id="aAllowDl"><option value="1">📥 قابل للتنزيل</option><option value="0">👁️ للاطلاع فقط (بدون تنزيل)</option></select>
      <div id="aFileNote" class="meta"></div>
      <div class="adm-actions">
       <button id="admPubBtn" onclick="publish()">نشر التبليغ</button>
@@ -1189,35 +1238,76 @@ summary::-webkit-details-marker{display:none}
     <div id="aNotices" class="hidden"></div>
 
     <div id="aAcademic" class="hidden">
-     <div class="adm-panels two">
+     <div class="acad-subtabs">
+      <button type="button" id="acTabSubjects" class="on" onclick="acadTab('subjects')">📚 المواد الدراسية</button>
+      <button type="button" id="acTabLectures" onclick="acadTab('lectures')">📖 محاضرات المواد</button>
+      <button type="button" id="acTabHomeworks" onclick="acadTab('homeworks')">📝 الواجبات</button>
+      <button type="button" id="acTabSchedules" onclick="acadTab('schedules')">🗓️ الجداول</button>
+     </div>
+
+     <div id="acPanelSubjects">
       <div class="card">
-       <h3 id="admSubHeading">📚 إضافة / تعديل محاضرة أو مادة</h3>
+       <h3 id="admSubHeading">📚 إضافة / تعديل مادة دراسية</h3>
        <input type="hidden" id="admSubEditId">
-       <label for="admSubName">اسم المادة / المحاضرة</label>
-       <input id="admSubName" placeholder="أدخل اسم المادة أو المحاضرة">
-       <label for="admSubTeacher">اسم التدريسي / الأستاذ</label>
-       <input id="admSubTeacher" placeholder="أدخل اسم التدريسي">
+       <div class="row">
+        <div><label for="admSubName">اسم المادة الدراسية</label><input id="admSubName" placeholder="أدخل اسم المادة الدراسية"></div>
+        <div><label for="admSubTeacher">اسم التدريسي / الأستاذ</label><input id="admSubTeacher" placeholder="أدخل اسم التدريسي"></div>
+       </div>
        <div class="row">
         <div><label for="admSubStage">المرحلة</label><select id="admSubStage"></select></div>
         <div><label for="admSubSection">الشعبة</label><select id="admSubSection"></select></div>
        </div>
-       <label for="admSubFile">ملف مرفق (صورة، PDF، Word، PowerPoint - حتى 10MB)</label>
+       <label for="admSubFile">ملف منهج عام (اختياري - حتى 10MB)</label>
        <input id="admSubFile" type="file" accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation">
        <div class="adm-actions">
-        <button id="admSubSaveBtn" onclick="saveAdminSubject()">حفظ المحاضرة / المادة</button>
+        <button id="admSubSaveBtn" onclick="saveAdminSubject()">حفظ المادة الدراسية</button>
         <button id="admSubCancelBtn" class="sec hidden" onclick="resetAdminSubjectForm()">إلغاء التعديل</button>
        </div>
       </div>
+     </div>
 
+     <div id="acPanelLectures" class="hidden">
       <div class="card">
-       <h3 id="admHwHeading">📝 إضافة / تعديل واجب دراسي</h3>
+       <h3 id="admLecHeading">📖 إضافة / تعديل محاضرة لمادة دراسية</h3>
+       <input type="hidden" id="admLecEditId">
+       <input type="hidden" id="admLecEditSubId">
+       <label for="admLecSubjectSelect">اختر المادة الدراسية</label>
+       <select id="admLecSubjectSelect"></select>
+       <label for="admLecTitle">عنوان المحاضرة</label>
+       <input id="admLecTitle" placeholder="مثال: المحاضرة الأولى - الأساسيات">
+       <label for="admLecNotes">تفاصيل / ملاحظات المحاضرة (اختياري)</label>
+       <textarea id="admLecNotes" rows="2" placeholder="اكتب تفاصيل المحاضرة"></textarea>
+       <div class="row">
+        <div><label for="admLecImages">صور المحاضرة (عدة صور - مخفية حتى التفاصيل)</label><input id="admLecImages" type="file" accept="image/*" multiple></div>
+        <div><label for="admLecFile">ملف مرفق (PDF / Word / PPT - اختياري)</label><input id="admLecFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation"></div>
+       </div>
+       <label for="admLecAllowDl">صلاحية الصور والمرفقات عند الطالب</label>
+       <select id="admLecAllowDl"><option value="1">📥 قابل للتنزيل</option><option value="0">👁️ للاطلاع فقط (بدون تنزيل)</option></select>
+       <div class="adm-actions">
+        <button id="admLecSaveBtn" onclick="saveAdminLecture()">حفظ المحاضرة</button>
+        <button id="admLecCancelBtn" class="sec hidden" onclick="resetAdminLectureForm()">إلغاء التعديل</button>
+       </div>
+      </div>
+     </div>
+
+     <div id="acPanelHomeworks" class="hidden">
+      <div class="card">
+       <h3 id="admHwHeading">📝 إضافة / تعديل واجب لمادة دراسية</h3>
        <input type="hidden" id="admHwEditId">
-       <label for="admHwSubjectSelect">المادة المربوطة</label>
+       <label for="admHwSubjectSelect">المادة الدراسية</label>
        <select id="admHwSubjectSelect"></select>
-       <label for="admHwTitle">عنوان الواجب / المطلوب</label>
-       <input id="admHwTitle" placeholder="أدخل عنوان الواجب">
-       <label for="admHwDue">الموعد النهائي</label>
-       <input id="admHwDue" placeholder="أدخل الموعد النهائي">
+       <div class="row">
+        <div><label for="admHwTitle">عنوان الواجب / المطلوب</label><input id="admHwTitle" placeholder="أدخل عنوان الواجب"></div>
+        <div><label for="admHwDue">الموعد النهائي</label><input id="admHwDue" placeholder="أدخل الموعد النهائي"></div>
+       </div>
+       <label for="admHwDesc">تفاصيل الواجب (اختياري)</label>
+       <textarea id="admHwDesc" rows="2" placeholder="اكتب تفاصيل الواجب"></textarea>
+       <div class="row">
+        <div><label for="admHwImages">صور الواجب (عدة صور - مخفية حتى التفاصيل)</label><input id="admHwImages" type="file" accept="image/*" multiple></div>
+        <div><label for="admHwFile">ملف مرفق للواجب (اختياري)</label><input id="admHwFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation"></div>
+       </div>
+       <label for="admHwAllowDl">صلاحية الصور والمرفقات عند الطالب</label>
+       <select id="admHwAllowDl"><option value="1">📥 قابل للتنزيل</option><option value="0">👁️ للاطلاع فقط (بدون تنزيل)</option></select>
        <div class="adm-actions">
         <button id="admHwSaveBtn" onclick="saveAdminHomework()">نشر الواجب</button>
         <button id="admHwCancelBtn" class="sec hidden" onclick="resetAdminHomeworkForm()">إلغاء التعديل</button>
@@ -1225,27 +1315,29 @@ summary::-webkit-details-marker{display:none}
       </div>
      </div>
 
-     <div class="card">
-      <h3 id="admScHeading">🗓️ إضافة / تعديل حصة في الجدول</h3>
-      <input type="hidden" id="admScEditId">
-      <div class="row">
-       <div><label for="admScDay">اليوم</label><select id="admScDay"><option>السبت</option><option>الأحد</option><option>الاثنين</option><option>الثلاثاء</option><option>الأربعاء</option><option>الخميس</option></select></div>
-       <div><label for="admScTimeFrom">من الساعة</label><input id="admScTimeFrom" type="time" value="08:30"></div>
-       <div><label for="admScTimeTo">إلى الساعة</label><input id="admScTimeTo" type="time" value="10:30"></div>
-      </div>
-      <label for="admScSubject">اسم المادة</label>
-      <input id="admScSubject" placeholder="أدخل اسم المادة">
-      <div class="row">
-       <div><label for="admScTeacher">التدريسي</label><input id="admScTeacher" placeholder="أدخل اسم التدريسي"></div>
-       <div><label for="admScRoom">القاعة / المختبر</label><input id="admScRoom" placeholder="أدخل اسم أو رقم القاعة"></div>
-      </div>
-      <div class="row">
-       <div><label for="admScStage">المرحلة</label><select id="admScStage"></select></div>
-       <div><label for="admScSection">الشعبة</label><select id="admScSection"></select></div>
-      </div>
-      <div class="adm-actions">
-       <button id="admScSaveBtn" onclick="saveAdminSchedule()">إضافة للجدول</button>
-       <button id="admScCancelBtn" class="sec hidden" onclick="resetAdminScheduleForm()">إلغاء التعديل</button>
+     <div id="acPanelSchedules" class="hidden">
+      <div class="card">
+       <h3 id="admScHeading">🗓️ إضافة / تعديل حصة في الجدول</h3>
+       <input type="hidden" id="admScEditId">
+       <div class="row">
+        <div><label for="admScDay">اليوم</label><select id="admScDay"><option>السبت</option><option>الأحد</option><option>الاثنين</option><option>الثلاثاء</option><option>الأربعاء</option><option>الخميس</option></select></div>
+        <div><label for="admScTimeFrom">من الساعة</label><input id="admScTimeFrom" type="time" value="08:30"></div>
+        <div><label for="admScTimeTo">إلى الساعة</label><input id="admScTimeTo" type="time" value="10:30"></div>
+       </div>
+       <label for="admScSubject">اسم المادة</label>
+       <input id="admScSubject" placeholder="أدخل اسم المادة">
+       <div class="row">
+        <div><label for="admScTeacher">التدريسي</label><input id="admScTeacher" placeholder="أدخل اسم التدريسي"></div>
+        <div><label for="admScRoom">القاعة / المختبر</label><input id="admScRoom" placeholder="أدخل اسم أو رقم القاعة"></div>
+       </div>
+       <div class="row">
+        <div><label for="admScStage">المرحلة</label><select id="admScStage"></select></div>
+        <div><label for="admScSection">الشعبة</label><select id="admScSection"></select></div>
+       </div>
+       <div class="adm-actions">
+        <button id="admScSaveBtn" onclick="saveAdminSchedule()">إضافة للجدول</button>
+        <button id="admScCancelBtn" class="sec hidden" onclick="resetAdminScheduleForm()">إلغاء التعديل</button>
+       </div>
       </div>
      </div>
 
@@ -1354,6 +1446,19 @@ summary::-webkit-details-marker{display:none}
 </section>
 </div>
 
+<div id="imgLightbox" class="img-modal hidden" onclick="if(event.target===this)closeImgLightbox()">
+ <div class="img-modal-box">
+  <img id="imgLightboxPic" src="" alt="">
+  <div class="img-modal-bar">
+   <span id="imgLightboxMode" class="meta"></span>
+   <div style="display:flex;gap:6px">
+    <button id="imgLightboxDlBtn" type="button" class="act hidden" onclick="downloadLightboxImg()">⬇️ تنزيل</button>
+    <button type="button" class="sec" onclick="closeImgLightbox()">إغلاق ✕</button>
+   </div>
+  </div>
+ </div>
+</div>
+
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,signInAnonymously,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -1392,7 +1497,9 @@ let selectedStageTab={admin:"",staff:""};
 let stagePageOpen={admin:false,staff:false};
 let selectedSectionTab={admin:"all",staff:"all"};
 let selectedSubCardTab={admin:"notices",staff:"notices"};
-let editingUserIds=new Set(),openViewersIds=new Set(),openHwViewersIds=new Set();
+let editingUserIds=new Set(),openViewersIds=new Set(),openHwViewersIds=new Set(),openHwIds=new Set(),openLecIds=new Set();
+let currentAcadTab="subjects";
+const lightboxRegistry=new Map();
 let recordedViewIds=new Set(JSON.parse(localStorage.getItem("recordedViewIds")||"[]"));
 let recordedHwViewIds=new Set(JSON.parse(localStorage.getItem("recordedHwViewIds")||"[]"));
 let pendingReactionLocks=new Set();
@@ -1449,6 +1556,15 @@ const canManageItem=(u,item)=>{
  if(!u)return false;
  if(isDeptLeader(u))return true;
  if(item.authorCode&&u.code&&item.authorCode===u.code)return true;
+ const uDept=u.dept||DEFAULT_DEPTS[0];
+ if(deptOf(item)!==uDept)return false;
+ if((u.role||"student")==="rep"&&sameStage(item.stage,u.stage))return true;
+ if((u.role||"student")==="teacher"){
+  const code=String(u.code||"").trim().toUpperCase();
+  const list=Array.isArray(item.assignedTeachers)?item.assignedTeachers:[];
+  if(list.includes(code)||item.assignedTeacherCode===code)return true;
+  if(item.subjectId&&assignedSubjectsForUser(u).some(x=>x.id===item.subjectId))return true;
+ }
  return false;
 };
 
@@ -2472,6 +2588,64 @@ async function readAttachment(inputId){
  }
  return{name:f.name,type:mime,chunkId,chunkCount:chunks.length,compressed,size:f.size};
 }
+async function readMultipleImages(inputId){
+ const inp=$(inputId);
+ if(!inp||!inp.files||!inp.files.length)return[];
+ const out=[];
+ for(let i=0;i<inp.files.length;i++){
+  const f=inp.files[i];
+  if(!f.type.startsWith("image/"))continue;
+  setBusyText("⏳ ضغط صورة "+(i+1)+"/"+inp.files.length);
+  const data=await compressImage(f,920,0.72);
+  out.push({name:f.name,type:"image/jpeg",data});
+ }
+ const totalBytes=out.reduce((acc,x)=>acc+(x.data?x.data.length:0),0);
+ if(totalBytes>750*1024){
+  alert("مجموع حجم الصور كبير جداً، يرجى تقليل عدد الصور.");
+  throw new Error("size");
+ }
+ return out;
+}
+function downloadDataUrl(dataUrl,name){
+ if(!dataUrl)return;
+ const a=document.createElement("a");
+ a.href=dataUrl;a.download=name||"image.jpg";
+ document.body.appendChild(a);a.click();a.remove();
+}
+function openImgLightbox(key){
+ const item=lightboxRegistry.get(key);
+ if(!item)return;
+ $("imgLightboxPic").src=item.data;
+ $("imgLightboxPic").className=item.allowDl?"":"img-protected";
+ $("imgLightboxPic").oncontextmenu=item.allowDl?null:(()=>false);
+ $("imgLightboxPic").draggable=Boolean(item.allowDl);
+ $("imgLightboxMode").textContent=item.allowDl?"📥 قابل للتنزيل":"👁️ للاطلاع فقط";
+ $("imgLightboxDlBtn").classList.toggle("hidden",!item.allowDl);
+ $("imgLightbox").dataset.activeKey=key;
+ $("imgLightbox").classList.remove("hidden");
+}
+function closeImgLightbox(){
+ $("imgLightbox").classList.add("hidden");
+ $("imgLightboxPic").src="";
+}
+function downloadLightboxImg(){
+ const key=$("imgLightbox").dataset.activeKey;
+ const item=key?lightboxRegistry.get(key):null;
+ if(!item||!item.allowDl)return;
+ downloadDataUrl(item.data,item.name);
+}
+function galleryHtml(images,allowDownload,prefix){
+ const arr=Array.isArray(images)?images:[];
+ if(!arr.length)return "";
+ const allowDl=allowDownload!==false;
+ return `<div class="img-gallery">`+arr.map((img,idx)=>{
+  const key=prefix+"_"+idx;
+  lightboxRegistry.set(key,{data:img.data,name:img.name||("image_"+(idx+1)+".jpg"),allowDl});
+  const protAttr=allowDl?"":' class="img-protected" oncontextmenu="return false" draggable="false"';
+  const dlBtn=allowDl?`<button type="button" class="act inline-sm" onclick="event.stopPropagation();downloadDataUrl(lightboxRegistry.get('${esc(key)}').data,lightboxRegistry.get('${esc(key)}').name)">⬇️ تنزيل</button>`:`<span class="meta">👁️ اطلاع فقط</span>`;
+  return `<div class="img-thumb-card"><img src="${img.data}" alt="${esc(img.name||"صورة")}"${protAttr} onclick="event.stopPropagation();openImgLightbox('${esc(key)}')"><div class="img-dl-bar"><span class="meta" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(img.name||"صورة")}</span>${dlBtn}</div></div>`;
+ }).join("")+`</div>`;
+}
 async function cacheAttachmentsLocally(list){
  for(const n of list){
   if(n.att&&n.att.data){
@@ -2829,8 +3003,10 @@ async function publish(){
  if(!title||!body){alert("أدخل العنوان والنص.");return}
  try{
   const att=await readAttachment("aFile");
+  const newImgs=await readMultipleImages("aImages");
+  const allowDownload=$("aAllowDl")?$("aAllowDl").value!=="0":true;
   const payload={
-   title,body,
+   title,body,allowDownload,
    dept:ch==="private_student"&&targetStu?deptOf(targetStu):activeDept,
    stage:ch==="private_student"&&targetStu?(targetStu.stage||"all"):($("tStage").value||"all"),
    section:ch==="private_student"&&targetStu?(targetStu.section||"all"):($("tSection").value||"all"),
@@ -2838,8 +3014,15 @@ async function publish(){
   };
   if(ch==="private_student"){payload.targetStudentCode=targetCode;payload.targetStudentName=(targetStu&&targetStu.name)||"طالب"}
   if(att)payload.att=att;
-  if(editId)await updateDoc(doc(db,"notices",editId),payload);
-  else{payload.author="الأدمن الرئيسي";payload.authorRole="admin";payload.authorCode="ADMIN";payload.replies=[];payload.views=[];payload.reactions={};payload.createdAt=serverTimestamp();await addDoc(collection(db,"notices"),payload)}
+  if(editId){
+   const ex=notices.find(x=>x.id===editId);
+   if(newImgs.length)payload.images=[...(ex&&Array.isArray(ex.images)?ex.images:[]),...newImgs];
+   await updateDoc(doc(db,"notices",editId),payload);
+  }else{
+   payload.images=newImgs;
+   payload.author="الأدمن الرئيسي";payload.authorRole="admin";payload.authorCode="ADMIN";payload.replies=[];payload.views=[];payload.reactions={};payload.createdAt=serverTimestamp();
+   await addDoc(collection(db,"notices"),payload);
+  }
   resetAdmForm();aTab("notices");
  }catch(e){if(e.message!=="size"){console.error(e);alert("تعذر حفظ التبليغ.\n("+errMsg(e)+")")}}
 }
@@ -2856,7 +3039,7 @@ function editAdminNotice(id){
   $("admTargetRow").classList.remove("hidden");$("admPrivateBanner").classList.add("hidden");
   $("tStage").value=n.stage;$("tSection").value=n.section;
  }
- $("priority").value=n.priority||"normal";$("aFile").value="";
+ $("priority").value=n.priority||"normal";$("aFile").value="";if($("aImages"))$("aImages").value="";if($("aAllowDl"))$("aAllowDl").value=n.allowDownload===false?"0":"1";
  $("aFileNote").innerHTML=n.att?`مرفق حالي: ${esc(n.att.name)} <button type="button" class="del inline-sm" onclick="removeNoticeAttachment('${esc(n.id)}')">🗑️ حذف المرفق</button>`:"";
  $("admFormTitle").textContent="تعديل التبليغ";$("admPubBtn").textContent="حفظ التعديلات";$("admCancelBtn").classList.remove("hidden");
  aTab("new");window.scrollTo(0,0);
@@ -2864,7 +3047,7 @@ function editAdminNotice(id){
 function resetAdmForm(){
  $("admEditId").value="";$("admChannel").value="public";$("admTargetCode").value="";
  $("admTargetRow").classList.remove("hidden");$("admPrivateBanner").classList.add("hidden");$("admPrivateBanner").textContent="";
- $("title").value="";$("body").value="";$("aFile").value="";$("aFileNote").textContent="";
+ $("title").value="";$("body").value="";$("aFile").value="";if($("aImages"))$("aImages").value="";if($("aAllowDl"))$("aAllowDl").value="1";$("aFileNote").textContent="";
  $("admFormTitle").textContent="نشر تبليغ جديد";$("admPubBtn").textContent="نشر التبليغ";$("admCancelBtn").classList.add("hidden");
 }
 
@@ -2879,14 +3062,18 @@ async function repPublish(){
  if(!title||!body){alert("أدخل العنوان والنص.");return}
  try{
   const att=await readAttachment("rFile");
-  const payload={title,body,dept:ch==="private_student"&&targetStu?deptOf(targetStu):(me.dept||DEFAULT_DEPTS[0]),stage:st,section:sec,priority:$("rPriority").value||"normal",channel:ch};
+  const newImgs=await readMultipleImages("rImages");
+  const allowDownload=$("rAllowDl")?$("rAllowDl").value!=="0":true;
+  const payload={title,body,allowDownload,dept:ch==="private_student"&&targetStu?deptOf(targetStu):(me.dept||DEFAULT_DEPTS[0]),stage:st,section:sec,priority:$("rPriority").value||"normal",channel:ch};
   if(ch==="private_student"){payload.targetStudentCode=targetCode;payload.targetStudentName=(targetStu&&targetStu.name)||"طالب"}
   if(att)payload.att=att;
   if(editId){
    const existing=notices.find(x=>x.id===editId);
    if(!existing||!canManageNotice(me,existing)){alert("لا تملك صلاحية تعديل هذا التبليغ.");return}
+   if(newImgs.length)payload.images=[...(Array.isArray(existing.images)?existing.images:[]),...newImgs];
    await updateDoc(doc(db,"notices",editId),payload);
   }else{
+   payload.images=newImgs;
    payload.author=authorDisplay(me);payload.authorRole=me.role;payload.authorCode=me.code;payload.replies=[];payload.views=[];payload.reactions={};payload.createdAt=serverTimestamp();
    await addDoc(collection(db,"notices"),payload);
   }
@@ -2906,14 +3093,14 @@ function editRepNotice(id){
   if($("rStage")&&[...$("rStage").options].some(o=>o.value===n.stage))$("rStage").value=n.stage;
   if($("rSection")&&[...$("rSection").options].some(o=>o.value===n.section))$("rSection").value=n.section;
  }
- $("rPriority").value=n.priority||"normal";$("rFile").value="";$("rFileNote").innerHTML=n.att?`مرفق حالي: ${esc(n.att.name)} <button type="button" class="del inline-sm" onclick="removeNoticeAttachment('${esc(n.id)}')">🗑️ حذف المرفق</button>`:"";
+ $("rPriority").value=n.priority||"normal";$("rFile").value="";if($("rImages"))$("rImages").value="";if($("rAllowDl"))$("rAllowDl").value=n.allowDownload===false?"0":"1";$("rFileNote").innerHTML=n.att?`مرفق حالي: ${esc(n.att.name)} <button type="button" class="del inline-sm" onclick="removeNoticeAttachment('${esc(n.id)}')">🗑️ حذف المرفق</button>`:"";
  $("repFormTitle").textContent="تعديل التبليغ";$("rPubBtn").textContent="حفظ التعديلات";$("rCancelBtn").classList.remove("hidden");
  sTab("rep");window.scrollTo({top:0,behavior:"smooth"});
 }
 function resetRepForm(){
  $("repEditId").value="";$("repChannel").value="public";$("repTargetCode").value="";
  $("rTargetRow").classList.remove("hidden");$("repPrivateBanner").classList.add("hidden");$("repPrivateBanner").textContent="";
- $("rTitle").value="";$("rBody").value="";$("rFile").value="";$("rFileNote").textContent="";
+ $("rTitle").value="";$("rBody").value="";$("rFile").value="";if($("rImages"))$("rImages").value="";if($("rAllowDl"))$("rAllowDl").value="1";$("rFileNote").textContent="";
  $("repFormTitle").textContent="نشر تبليغ";$("rPubBtn").textContent="نشر التبليغ";$("rCancelBtn").classList.add("hidden");
 }
 
@@ -3059,24 +3246,136 @@ async function addSubjectNoticeItem(subjectId){
  }catch(e){alert("تعذر نشر تبليغ المحاضرة.")}
 }
 
+function resetLectureForm(){
+ if($("lecEditId"))$("lecEditId").value="";
+ if($("lecEditSubId"))$("lecEditSubId").value="";
+ if($("lecTitle"))$("lecTitle").value="";
+ if($("lecNotes"))$("lecNotes").value="";
+ if($("lecImages"))$("lecImages").value="";
+ if($("lecFile"))$("lecFile").value="";
+ if($("lecAllowDl"))$("lecAllowDl").value="1";
+ if($("lecSaveBtn"))$("lecSaveBtn").textContent="نشر المحاضرة";
+ if($("lecCancelBtn"))$("lecCancelBtn").classList.add("hidden");
+ if($("lecFormHeading"))$("lecFormHeading").textContent="📖 إضافة / تعديل محاضرة لمادة";
+}
+function editLectureItem(subId,lecId){
+ const s=subjects.find(x=>x.id===subId);
+ if(!s)return;
+ const lec=(Array.isArray(s.lectures)?s.lectures:[]).find(l=>l.id===lecId);
+ if(!lec)return;
+ if(isAdminView){editAdminLecture(subId,lecId);return}
+ if(!canManageItem(me,s)&&!canManageItem(me,lec)){alert("لا تملك صلاحية تعديل هذه المحاضرة.");return}
+ closeSubjectDetail();
+ sTab("subjects");
+ $("lecEditId").value=lec.id;
+ $("lecEditSubId").value=s.id;
+ if($("lecSubjectSelect"))$("lecSubjectSelect").value=s.id;
+ $("lecTitle").value=lec.title||"";
+ $("lecNotes").value=lec.notes||"";
+ if($("lecAllowDl"))$("lecAllowDl").value=lec.allowDownload===false?"0":"1";
+ $("lecSaveBtn").textContent="حفظ تعديل المحاضرة";
+ $("lecCancelBtn").classList.remove("hidden");
+ $("lecFormHeading").textContent="✏️ تعديل المحاضرة";
+ $("manageSubjHwCard").scrollIntoView({behavior:"smooth"});
+}
+async function saveLectureItem(){
+ if(!canPublishAcademic(me))return;
+ const editId=$("lecEditId")?$("lecEditId").value:"";
+ const editSubId=$("lecEditSubId")?$("lecEditSubId").value:"";
+ const subId=$("lecSubjectSelect")?$("lecSubjectSelect").value:"";
+ const title=$("lecTitle")?$("lecTitle").value.trim():"";
+ const notes=$("lecNotes")?$("lecNotes").value.trim():"";
+ const allowDownload=$("lecAllowDl")?$("lecAllowDl").value!=="0":true;
+ if(!subId){alert("اختر المادة الدراسية أولاً.");return}
+ if(!title){alert("أدخل عنوان المحاضرة.");return}
+ const s=subjects.find(x=>x.id===subId);
+ if(!s||!canManageItem(me,s)){alert("لا تملك صلاحية إضافة أو تعديل محاضرات هذه المادة.");return}
+ try{
+  const newImgs=await readMultipleImages("lecImages");
+  const att=await readAttachment("lecFile");
+  const list=Array.isArray(s.lectures)?[...s.lectures]:[];
+  if(editId&&editSubId===subId){
+   const idx=list.findIndex(l=>l.id===editId);
+   if(idx===-1){alert("المحاضرة غير موجودة.");return}
+   const ex=list[idx];
+   list[idx]={
+    ...ex,title,notes,allowDownload,
+    images:newImgs.length?[...(Array.isArray(ex.images)?ex.images:[]),...newImgs]:(ex.images||[]),
+    att:att||ex.att||null
+   };
+   await updateDoc(doc(db,"subjects",subId),{lectures:list});
+   resetLectureForm();
+   alert("تم تحديث المحاضرة بنجاح.");
+   return;
+  }
+  const lecObj={
+   id:"lec_"+Date.now()+"_"+Math.random().toString(36).slice(2,6),
+   title,notes,allowDownload,
+   images:newImgs,
+   att:att||null,
+   author:isAdminView?"الأدمن الرئيسي":authorDisplay(me),
+   authorCode:isAdminView?"ADMIN":(me&&me.code)||"",
+   date:new Date().toLocaleString("ar-IQ")
+  };
+  await updateDoc(doc(db,"subjects",subId),{lectures:arrayUnion(lecObj)});
+  resetLectureForm();
+  alert("تم نشر المحاضرة بنجاح.");
+ }catch(e){if(e.message!=="size"){console.error(e);alert("تعذر حفظ المحاضرة.")}}
+}
+async function deleteLectureItem(subId,lecId){
+ const s=subjects.find(x=>x.id===subId);
+ if(!s)return;
+ const list=Array.isArray(s.lectures)?s.lectures:[];
+ const lec=list.find(l=>l.id===lecId);
+ if(!lec)return;
+ if(!isAdminView&&!canManageItem(me,s)&&!canManageItem(me,lec)){alert("لا تملك صلاحية حذف هذه المحاضرة.");return}
+ if(!confirm("حذف هذه المحاضرة؟"))return;
+ try{
+  await updateDoc(doc(db,"subjects",subId),{lectures:list.filter(l=>l.id!==lecId)});
+ }catch(e){alert("تعذر حذف المحاضرة.")}
+}
+function toggleLecOpen(lecId){
+ if(!lecId)return;
+ if(openLecIds.has(lecId))openLecIds.delete(lecId);
+ else openLecIds.add(lecId);
+ if(activeSubjectId)openSubjectDetail(activeSubjectId);
+}
+function toggleHwOpen(hwId){
+ if(!hwId)return;
+ if(openHwIds.has(hwId))openHwIds.delete(hwId);
+ else{
+  openHwIds.add(hwId);
+  if(me)recordHomeworkView(hwId);
+ }
+ if(activeSubjectId&&currentStudentTab==="subjects")openSubjectDetail(activeSubjectId);
+ else renderSubjects();
+}
+
 function resetHomeworkForm(){
  if($("hwEditId"))$("hwEditId").value="";
  if($("hwTitle"))$("hwTitle").value="";
  if($("hwDue"))$("hwDue").value="";
+ if($("hwDesc"))$("hwDesc").value="";
+ if($("hwImages"))$("hwImages").value="";
+ if($("hwFile"))$("hwFile").value="";
+ if($("hwAllowDl"))$("hwAllowDl").value="1";
  if($("hwSaveBtn"))$("hwSaveBtn").textContent="نشر الواجب";
  if($("hwCancelBtn"))$("hwCancelBtn").classList.add("hidden");
- if($("hwFormHeading"))$("hwFormHeading").textContent="📌 إضافة واجب دراسي";
+ if($("hwFormHeading"))$("hwFormHeading").textContent="📝 إضافة / تعديل واجب لمادة";
 }
 function editHomeworkItem(hwId){
  const h=homeworks.find(x=>x.id===hwId);
  if(!h)return;
  if(isAdminView){editAdminHomework(hwId);return}
  if(!canManageItem(me,h)){alert("لا تملك صلاحية تعديل هذا الواجب.");return}
+ closeSubjectDetail();
  sTab("subjects");
  $("hwEditId").value=h.id;
  if($("hwSubjectSelect"))$("hwSubjectSelect").value=h.subjectId||"";
  $("hwTitle").value=h.title||"";
  $("hwDue").value=h.due||"";
+ if($("hwDesc"))$("hwDesc").value=h.desc||"";
+ if($("hwAllowDl"))$("hwAllowDl").value=h.allowDownload===false?"0":"1";
  $("hwSaveBtn").textContent="حفظ تعديل الواجب";
  $("hwCancelBtn").classList.remove("hidden");
  $("hwFormHeading").textContent="✏️ تعديل الواجب الدراسي";
@@ -3088,6 +3387,8 @@ async function addHomeworkItem(){
  const subId=$("hwSubjectSelect").value;
  const title=$("hwTitle").value.trim();
  const due=$("hwDue").value.trim()||"مفتوح";
+ const desc=$("hwDesc")?$("hwDesc").value.trim():"";
+ const allowDownload=$("hwAllowDl")?$("hwAllowDl").value!=="0":true;
  if(!title){alert("اكتب عنوان الواجب.");return}
  if(!isAdminView&&me&&me.role==="teacher"){
   const allowed=assignedSubjectsForUser(me);
@@ -3099,16 +3400,21 @@ async function addHomeworkItem(){
  const deptName=sub?deptOf(sub):(isAdminView?activeDept:(me.dept||DEFAULT_DEPTS[0]));
  const isRepUploader=!isAdminView&&me&&me.role==="rep";
  try{
+  const newImgs=await readMultipleImages("hwImages");
+  const att=await readAttachment("hwFile");
   if(editId){
    const existing=homeworks.find(x=>x.id===editId);
    if(!existing||!canManageItem(me,existing)){alert("لا تملك صلاحية تعديل هذا الواجب.");return}
-   await updateDoc(doc(db,"homeworks",editId),{
+   const upd={
     subjectId:subId||"",
     subjectName:sub?sub.name:"واجب عام",
-    title,due,
+    title,due,desc,allowDownload,
     stage:sub?(sub.stage||"all"):(existing.stage||"all"),
     section:sub?(sub.section||"all"):(existing.section||"all")
-   });
+   };
+   if(newImgs.length)upd.images=[...(Array.isArray(existing.images)?existing.images:[]),...newImgs];
+   if(att)upd.att=att;
+   await updateDoc(doc(db,"homeworks",editId),upd);
    resetHomeworkForm();
    alert("تم تحديث الواجب بنجاح.");
    return;
@@ -3116,7 +3422,9 @@ async function addHomeworkItem(){
   await addDoc(collection(db,"homeworks"),{
    subjectId:subId||"",
    subjectName:sub?sub.name:"واجب عام",
-   title,due,
+   title,due,desc,allowDownload,
+   images:newImgs,
+   att:att||null,
    dept:deptName,
    stage:sub?(sub.stage||"all"):(me?me.stage:"all"),
    section:sub?(sub.section||"all"):(isRepUploader?"all":(me?me.section:"all")),
@@ -3126,7 +3434,7 @@ async function addHomeworkItem(){
   });
   resetHomeworkForm();
   alert("تم نشر الواجب.");
- }catch(e){alert("تعذر حفظ الواجب.")}
+ }catch(e){if(e.message!=="size"){console.error(e);alert("تعذر حفظ الواجب.")}}
 }
 
 function formatTimeRange(fromT,toT,fallback=""){
@@ -3257,13 +3565,90 @@ async function saveAdminSubject(){
   resetAdminSubjectForm();alert("تمت إضافة المحاضرة بنجاح.");
  }catch(e){if(e.message!=="size"){console.error(e);alert("تعذر حفظ المحاضرة.\n("+errMsg(e)+")")}}
 }
+function acadTab(t){
+ currentAcadTab=t||"subjects";
+ const map={
+  subjects:["acPanelSubjects","acTabSubjects"],
+  lectures:["acPanelLectures","acTabLectures"],
+  homeworks:["acPanelHomeworks","acTabHomeworks"],
+  schedules:["acPanelSchedules","acTabSchedules"]
+ };
+ for(const k in map){
+  if($(map[k][0]))$(map[k][0]).classList.toggle("hidden",k!==currentAcadTab);
+  if($(map[k][1]))$(map[k][1]).classList.toggle("on",k===currentAcadTab);
+ }
+ if(isAdminView)renderAdmin();
+}
+function resetAdminLectureForm(){
+ if($("admLecEditId"))$("admLecEditId").value="";
+ if($("admLecEditSubId"))$("admLecEditSubId").value="";
+ if($("admLecTitle"))$("admLecTitle").value="";
+ if($("admLecNotes"))$("admLecNotes").value="";
+ if($("admLecImages"))$("admLecImages").value="";
+ if($("admLecFile"))$("admLecFile").value="";
+ if($("admLecAllowDl"))$("admLecAllowDl").value="1";
+ if($("admLecSaveBtn"))$("admLecSaveBtn").textContent="حفظ المحاضرة";
+ if($("admLecCancelBtn"))$("admLecCancelBtn").classList.add("hidden");
+ if($("admLecHeading"))$("admLecHeading").textContent="📖 إضافة / تعديل محاضرة لمادة دراسية";
+}
+function editAdminLecture(subId,lecId){
+ const s=subjects.find(x=>x.id===subId);if(!s)return;
+ const lec=(Array.isArray(s.lectures)?s.lectures:[]).find(l=>l.id===lecId);if(!lec)return;
+ activeDept=deptOf(s);$("admDept").value=activeDept;$("admTopDept").textContent=activeDept;refreshStageSelects();renderAdmin();
+ $("admLecEditId").value=lec.id;
+ $("admLecEditSubId").value=s.id;
+ if($("admLecSubjectSelect"))$("admLecSubjectSelect").value=s.id;
+ $("admLecTitle").value=lec.title||"";
+ $("admLecNotes").value=lec.notes||"";
+ if($("admLecAllowDl"))$("admLecAllowDl").value=lec.allowDownload===false?"0":"1";
+ $("admLecSaveBtn").textContent="حفظ تعديل المحاضرة";
+ $("admLecCancelBtn").classList.remove("hidden");
+ $("admLecHeading").textContent="✏️ تعديل محاضرة المادة";
+ aTab("academic");acadTab("lectures");window.scrollTo({top:0,behavior:"smooth"});
+}
+async function saveAdminLecture(){
+ if(!isAdminView||!activeDept)return;
+ const editId=$("admLecEditId").value,editSubId=$("admLecEditSubId").value;
+ const subId=$("admLecSubjectSelect").value;
+ const title=$("admLecTitle").value.trim(),notes=$("admLecNotes").value.trim();
+ const allowDownload=$("admLecAllowDl")?$("admLecAllowDl").value!=="0":true;
+ if(!subId){alert("اختر المادة الدراسية.");return}
+ if(!title){alert("أدخل عنوان المحاضرة.");return}
+ const s=subjects.find(x=>x.id===subId);if(!s)return;
+ try{
+  const newImgs=await readMultipleImages("admLecImages");
+  const att=await readAttachment("admLecFile");
+  const list=Array.isArray(s.lectures)?[...s.lectures]:[];
+  if(editId&&editSubId===subId){
+   const idx=list.findIndex(l=>l.id===editId);
+   if(idx!==-1){
+    const ex=list[idx];
+    list[idx]={...ex,title,notes,allowDownload,images:newImgs.length?[...(Array.isArray(ex.images)?ex.images:[]),...newImgs]:(ex.images||[]),att:att||ex.att||null};
+    await updateDoc(doc(db,"subjects",subId),{lectures:list});
+    resetAdminLectureForm();alert("تم تحديث المحاضرة بنجاح.");return;
+   }
+  }
+  await updateDoc(doc(db,"subjects",subId),{
+   lectures:arrayUnion({
+    id:"lec_"+Date.now()+"_"+Math.random().toString(36).slice(2,6),
+    title,notes,allowDownload,images:newImgs,att:att||null,
+    author:"الأدمن الرئيسي",authorCode:"ADMIN",date:new Date().toLocaleString("ar-IQ")
+   })
+  });
+  resetAdminLectureForm();alert("تمت إضافة المحاضرة للمادة.");
+ }catch(e){if(e.message!=="size"){console.error(e);alert("تعذر حفظ المحاضرة.")}}
+}
 function resetAdminHomeworkForm(){
  if($("admHwEditId"))$("admHwEditId").value="";
  if($("admHwTitle"))$("admHwTitle").value="";
  if($("admHwDue"))$("admHwDue").value="";
+ if($("admHwDesc"))$("admHwDesc").value="";
+ if($("admHwImages"))$("admHwImages").value="";
+ if($("admHwFile"))$("admHwFile").value="";
+ if($("admHwAllowDl"))$("admHwAllowDl").value="1";
  if($("admHwSaveBtn"))$("admHwSaveBtn").textContent="نشر الواجب";
  if($("admHwCancelBtn"))$("admHwCancelBtn").classList.add("hidden");
- if($("admHwHeading"))$("admHwHeading").textContent="📝 إضافة / تعديل واجب دراسي";
+ if($("admHwHeading"))$("admHwHeading").textContent="📝 إضافة / تعديل واجب لمادة دراسية";
 }
 function editAdminHomework(hwId){
  const h=homeworks.find(x=>x.id===hwId);if(!h)return;
@@ -3272,10 +3657,12 @@ function editAdminHomework(hwId){
  if($("admHwSubjectSelect"))$("admHwSubjectSelect").value=h.subjectId||"";
  $("admHwTitle").value=h.title||"";
  $("admHwDue").value=h.due||"";
+ if($("admHwDesc"))$("admHwDesc").value=h.desc||"";
+ if($("admHwAllowDl"))$("admHwAllowDl").value=h.allowDownload===false?"0":"1";
  $("admHwSaveBtn").textContent="حفظ تعديل الواجب";
  $("admHwCancelBtn").classList.remove("hidden");
  $("admHwHeading").textContent="✏️ تعديل الواجب الدراسي";
- aTab("academic");window.scrollTo({top:0,behavior:"smooth"});
+ aTab("academic");acadTab("homeworks");window.scrollTo({top:0,behavior:"smooth"});
 }
 async function saveAdminHomework(){
  if(!isAdminView||!activeDept)return;
@@ -3283,23 +3670,32 @@ async function saveAdminHomework(){
  const subId=$("admHwSubjectSelect").value;
  const title=$("admHwTitle").value.trim();
  const due=$("admHwDue").value.trim()||"مفتوح";
+ const desc=$("admHwDesc")?$("admHwDesc").value.trim():"";
+ const allowDownload=$("admHwAllowDl")?$("admHwAllowDl").value!=="0":true;
  if(!title){alert("أدخل عنوان الواجب.");return}
  const sub=subjects.find(s=>s.id===subId);
  try{
+  const newImgs=await readMultipleImages("admHwImages");
+  const att=await readAttachment("admHwFile");
   if(editId){
-   await updateDoc(doc(db,"homeworks",editId),{
-    subjectId:subId||"",subjectName:sub?sub.name:"واجب عام",title,due,
+   const ex=homeworks.find(x=>x.id===editId);
+   const upd={
+    subjectId:subId||"",subjectName:sub?sub.name:"واجب عام",title,due,desc,allowDownload,
     stage:sub?(sub.stage||"all"):"all",section:sub?(sub.section||"all"):"all"
-   });
+   };
+   if(newImgs.length)upd.images=[...(ex&&Array.isArray(ex.images)?ex.images:[]),...newImgs];
+   if(att)upd.att=att;
+   await updateDoc(doc(db,"homeworks",editId),upd);
    resetAdminHomeworkForm();alert("تم تحديث الواجب بنجاح.");return;
   }
   await addDoc(collection(db,"homeworks"),{
-   subjectId:subId||"",subjectName:sub?sub.name:"واجب عام",title,due,
+   subjectId:subId||"",subjectName:sub?sub.name:"واجب عام",title,due,desc,allowDownload,
+   images:newImgs,att:att||null,
    dept:activeDept,stage:sub?(sub.stage||"all"):"all",section:sub?(sub.section||"all"):"all",
    authorRole:"admin",authorCode:"ADMIN",createdAt:serverTimestamp()
   });
   resetAdminHomeworkForm();alert("تم نشر الواجب بنجاح.");
- }catch(e){alert("تعذر حفظ الواجب.")}
+ }catch(e){if(e.message!=="size"){console.error(e);alert("تعذر حفظ الواجب.")}}
 }
 function resetAdminScheduleForm(){
  if($("admScEditId"))$("admScEditId").value="";
@@ -3769,16 +4165,23 @@ function renderStageExplorerHtml(scopeKey,deptName){
 }
 
 function attHtml(n){
- if(!n.att)return"";
+ const allowDl=n.allowDownload!==false;
+ const gal=galleryHtml(n.images,allowDl,"not_"+n.id);
+ if(!n.att)return gal;
  const isCached=cachedFileIds.has(n.id);
  const cachedBadge=isCached?'<span class="tag ok">✓ محمّل</span>':"";
  const delAttBtn=canManageNotice(me,n)?`<button class="del inline-sm" onclick="removeNoticeAttachment('${esc(n.id)}')">🗑️ حذف المرفق</button>`:"";
  if(n.att.type&&n.att.type.startsWith("image/")){
-  return `<img class="att-img" src="${n.att.data}" alt="${esc(n.att.name)}" onclick="toggleNoticeText('${esc(n.id)}')"><div class="att-box notice-details-extra"><span class="meta">🖼️ ${esc(n.att.name)} ${cachedBadge}</span><div style="display:flex;gap:5px"><button class="act inline-sm" onclick="openAttachment('${esc(n.id)}')">حفظ بالهاتف</button>${delAttBtn}</div></div>`;
+  const key="not_att_"+n.id;
+  lightboxRegistry.set(key,{data:n.att.data,name:n.att.name||"image.jpg",allowDl});
+  const protAttr=allowDl?"":' img-protected" oncontextmenu="return false" draggable="false';
+  const dlBtn=allowDl?`<button class="act inline-sm" onclick="openAttachment('${esc(n.id)}')">⬇️ تنزيل</button>`:`<span class="meta">👁️ للاطلاع فقط</span>`;
+  return `<img class="att-img${protAttr}" src="${n.att.data}" alt="${esc(n.att.name)}" onclick="openImgLightbox('${esc(key)}')"><div class="att-box notice-details-extra"><span class="meta">🖼️ ${esc(n.att.name)} ${cachedBadge}</span><div style="display:flex;gap:5px;align-items:center">${dlBtn}${delAttBtn}</div></div>`+gal;
  }
  const nm=String(n.att.name||"").toLowerCase();
  const ico=nm.endsWith(".pdf")?"📕":((nm.endsWith(".ppt")||nm.endsWith(".pptx"))?"📙":"📘");
- return `<div class="att-box notice-details-extra"><span class="meta">${ico} ${esc(n.att.name)} ${cachedBadge}</span><div style="display:flex;gap:5px"><button class="act inline-sm" onclick="openAttachment('${esc(n.id)}')">فتح / حفظ</button>${delAttBtn}</div></div>`;
+ const fileDlBtn=allowDl?`<button class="act inline-sm" onclick="openAttachment('${esc(n.id)}')">فتح / حفظ</button>`:`<span class="meta">👁️ للاطلاع فقط</span>`;
+ return `<div class="att-box notice-details-extra"><span class="meta">${ico} ${esc(n.att.name)} ${cachedBadge}</span><div style="display:flex;gap:5px;align-items:center">${fileDlBtn}${delAttBtn}</div></div>`+gal;
 }
 
 function reactionsAndViewersHtml(n){
@@ -3837,11 +4240,14 @@ const noticeCard=(n,viewerRole="student")=>{
  const privTag=isPriv?'<span class="tag priv">📩 تبليغ خاص</span>':"";
  const viewsCount=uniqueViewsList(n.views).length;
  const viewsBadge=canSeeViewStats(me)?`<span class="tag view">👁️ ${viewsCount} مشاهدة</span>`:"";
+ const imgCount=(Array.isArray(n.images)?n.images.length:0)+(n.att&&n.att.type&&n.att.type.startsWith("image/")?1:0);
+ const imgBadge=imgCount?`<span class="tag">🖼️ ${imgCount} صورة</span>`:"";
+ const dlBadge=n.allowDownload===false?'<span class="tag priv">👁️ للاطلاع فقط</span>':"";
  const mgr=canManageNotice(me,n)?`<div class="card-actions notice-details-extra"><button class="act" onclick="${isAdminView?`editAdminNotice('${esc(n.id)}')`:`editRepNotice('${esc(n.id)}')`}">تعديل</button><button class="del" onclick="removeNotice('${esc(n.id)}')">حذف</button></div>`:"";
- const openBtnLabel=isOpen?"إغلاق ▲":"فتح التبليغ ▼";
+ const openBtnLabel=isOpen?"إغلاق ▲":"عرض التفاصيل ▼";
 
  return `<div class="card notice ${isPriv?"private":(n.priority||"normal")} ${isOpen?"open":""}">
-  <div>${privTag}${n.priority==="important"?'<span class="tag imp">📌 مهم</span>':""}${n.author?`<span class="tag">${esc(n.author)}</span>`:""}${viewsBadge}</div>
+  <div>${privTag}${n.priority==="important"?'<span class="tag imp">📌 مهم</span>':""}${n.author?`<span class="tag">${esc(n.author)}</span>`:""}${imgBadge}${dlBadge}${viewsBadge}</div>
   <div class="notice-head-row">
    <h4 class="notice-title" onclick="toggleNoticeText('${esc(n.id)}')">${esc(n.title)}</h4>
    <button class="notice-open-btn" onclick="toggleNoticeText('${esc(n.id)}')">${openBtnLabel}</button>
@@ -3987,6 +4393,33 @@ function renderTeacherMySubjects(){
  }).join("")||'<div class="meta">لم تضف أي مادة بعد. اربط موادك أو أضفها لتظهر في جدولك.</div>';
 }
 
+function homeworkCardHtml(h){
+ const isOpen=openHwIds.has(h.id);
+ const allowDl=h.allowDownload!==false;
+ const imgs=Array.isArray(h.images)?h.images:[];
+ const imgBadge=imgs.length?`<span class="tag">🖼️ ${imgs.length} صورة</span>`:"";
+ const dlBadge=!allowDl?'<span class="tag priv">👁️ للاطلاع فقط</span>':"";
+ const editBtn=canManageItem(me,h)?`<button class="act inline-sm" onclick="event.stopPropagation();editHomeworkItem('${esc(h.id)}')">تعديل</button>`:"";
+ const delBtn=canManageItem(me,h)?`<button class="del inline-sm" onclick="event.stopPropagation();deleteDocByCollection('homeworks','${esc(h.id)}')">حذف</button>`:"";
+ const attLink=(h.att&&h.att.name)?`<div class="att-box" style="margin-top:8px"><span class="meta">📎 ${esc(h.att.name)}</span>${allowDl?`<button class="act inline-sm" onclick="event.stopPropagation();openAttachment('${esc(h.id)}',homeworks.find(x=>x.id==='${esc(h.id)}').att)">فتح / حفظ</button>`:`<span class="meta">👁️ اطلاع فقط</span>`}</div>`:"";
+ const descHtml=h.desc?`<div style="font-size:13px;white-space:pre-wrap;margin-bottom:6px">${esc(h.desc)}</div>`:"";
+ return `<div class="hw-card ${isOpen?"open":""}" onclick="toggleHwOpen('${esc(h.id)}')" style="cursor:pointer">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+   <div style="min-width:0">
+    <b>${esc(h.title)}</b> <span class="tag">${esc(h.subjectName||"واجب")}</span> ${imgBadge} ${dlBadge}
+    <div class="meta">⏰ الموعد: ${esc(h.due||"")} · ${esc(target(h))}</div>
+   </div>
+   <div class="day-card-actions" onclick="event.stopPropagation()">
+    <button class="notice-open-btn" onclick="toggleHwOpen('${esc(h.id)}')">${isOpen?"إغلاق ▲":"التفاصيل ▼"}</button>
+    ${editBtn}${delBtn}
+   </div>
+  </div>
+  <div class="hw-details" onclick="event.stopPropagation()">
+   ${descHtml}${attLink}${galleryHtml(imgs,allowDl,"hw_"+h.id)}
+  </div>
+ </div>`;
+}
+
 function renderSubjects(){
  if(!me)return;
  renderTeacherMySubjects();
@@ -3994,32 +4427,30 @@ function renderSubjects(){
  const subs=mySubjects().filter(s=>!q||String(s.name||"").toLowerCase().includes(q)||String(s.teacher||"").toLowerCase().includes(q));
  const hws=myHomeworks();
 
+ const pool=(me.role==="teacher"&&assignedSubjectsForUser(me).length)?assignedSubjectsForUser(me):mySubjects();
  if($("hwSubjectSelect")){
-  const pool=(me.role==="teacher"&&assignedSubjectsForUser(me).length)?assignedSubjectsForUser(me):mySubjects();
   $("hwSubjectSelect").innerHTML='<option value="">واجب عام للمرحلة/الشعبة</option>'+pool.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
+ }
+ if($("lecSubjectSelect")){
+  const managePool=pool.filter(s=>canManageItem(me,s));
+  $("lecSubjectSelect").innerHTML=managePool.length?('<option value="">-- اختر المادة --</option>'+managePool.map(s=>`<option value="${esc(s.id)}">${esc(s.name)} (${esc(target(s))})</option>`).join("")):'<option value="">لا توجد مواد متاحة للإدارة</option>';
  }
 
  $("subjectsCards").innerHTML=subs.map(s=>{
   const fCount=Array.isArray(s.files)?s.files.length:0;
+  const lecCount=Array.isArray(s.lectures)?s.lectures.length:0;
+  const hwCount=homeworks.filter(h=>h.subjectId===s.id).length;
   const snCount=Array.isArray(s.subjectNotices)?s.subjectNotices.length:0;
   const editBtn=canManageItem(me,s)?`<button class="act inline-sm" onclick="event.stopPropagation();editSubjectItem('${esc(s.id)}')">تعديل</button>`:"";
   const delBtn=canManageItem(me,s)?`<button class="del inline-sm" onclick="event.stopPropagation();deleteDocByCollection('subjects','${esc(s.id)}')">حذف</button>`:"";
   return `<div class="subj-card has-files" onclick="openSubjectDetail('${esc(s.id)}')">
-   <div class="subj-ico">📘</div>
-   <div class="subj-body"><b>${esc(s.name)}</b><span>${esc(s.teacher||"")} · ${esc(target(s))} · ملفات: ${fCount} · تبليغات: ${snCount}</span></div>
+   <div class="subj-ico">📚</div>
+   <div class="subj-body"><b>${esc(s.name)}</b><span>${esc(s.teacher||"")} · ${esc(target(s))} · محاضرات: ${lecCount} · واجبات: ${hwCount} · ملفات: ${fCount} · تبليغات: ${snCount}</span></div>
    <div class="day-card-actions">${editBtn}${delBtn}</div><span class="meta">‹</span>
-   ${subjFilesHtml(s,true)}
   </div>`;
- }).join("")||empty("لا توجد محاضرات مضافة حالياً.");
+ }).join("")||empty("لا توجد مواد دراسية مضافة حالياً.");
 
- $("homeworksList").innerHTML=hws.map(h=>{
-  const editBtn=canManageItem(me,h)?`<button class="act inline-sm" onclick="editHomeworkItem('${esc(h.id)}')">تعديل</button>`:"";
-  const delBtn=canManageItem(me,h)?`<button class="del inline-sm" onclick="deleteDocByCollection('homeworks','${esc(h.id)}')">حذف</button>`:"";
-  return `<div class="hw-card" style="display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer" onclick="recordHomeworkView('${esc(h.id)}')">
-   <div style="min-width:0"><b>${esc(h.title)}</b> <span class="tag">${esc(h.subjectName||"واجب")}</span><div class="meta">⏰ الموعد: ${esc(h.due||"")} · ${esc(target(h))}</div></div>
-   <div class="day-card-actions" onclick="event.stopPropagation()">${editBtn}${delBtn}</div>
-  </div>`;
- }).join("")||empty("لا توجد واجبات نشطة حالياً.");
+ $("homeworksList").innerHTML=hws.map(homeworkCardHtml).join("")||empty("لا توجد واجبات نشطة حالياً.");
 }
 
 function subjFilesHtml(s,stop){
@@ -4048,42 +4479,74 @@ function openSubjectDetail(subId){
   </div>`;
  }).join("")||'<div class="meta">لا توجد ملفات مرفقة لهذه المحاضرة بعد.</div>';
 
- const uploadBox=canManageItem(me,s)?`
+ const lectures=Array.isArray(s.lectures)?[...s.lectures].reverse():[];
+ const canEditSub=canManageItem(me,s);
+ const lecturesHtml=lectures.map(l=>{
+  const isOpen=openLecIds.has(l.id);
+  const allowDl=l.allowDownload!==false;
+  const imgs=Array.isArray(l.images)?l.images:[];
+  const imgBadge=imgs.length?`<span class="tag">🖼️ ${imgs.length} صورة</span>`:"";
+  const dlBadge=!allowDl?'<span class="tag priv">👁️ للاطلاع فقط</span>':"";
+  const editL=canEditSub||canManageItem(me,l)?`<button class="act inline-sm" onclick="event.stopPropagation();editLectureItem('${esc(subId)}','${esc(l.id)}')">تعديل</button>`:"";
+  const delL=canEditSub||canManageItem(me,l)?`<button class="del inline-sm" onclick="event.stopPropagation();deleteLectureItem('${esc(subId)}','${esc(l.id)}')">حذف</button>`:"";
+  const attL=(l.att&&l.att.name)?`<div class="att-box" style="margin-top:8px"><span class="meta">📎 ${esc(l.att.name)}</span>${allowDl?`<button class="act inline-sm" onclick="event.stopPropagation();openAttachment('${esc(l.id)}',subjects.find(x=>x.id==='${esc(subId)}').lectures.find(y=>y.id==='${esc(l.id)}').att)">فتح / حفظ</button>`:`<span class="meta">👁️ اطلاع فقط</span>`}</div>`:"";
+  return `<div class="lec-card ${isOpen?"open":""}" onclick="toggleLecOpen('${esc(l.id)}')" style="cursor:pointer">
+   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+    <div style="min-width:0"><b>📖 ${esc(l.title)}</b> ${imgBadge} ${dlBadge}<div class="meta">${esc(l.author||"")} · ${esc(l.date||"")}</div></div>
+    <div class="day-card-actions" onclick="event.stopPropagation()"><button class="notice-open-btn" onclick="toggleLecOpen('${esc(l.id)}')">${isOpen?"إغلاق ▲":"التفاصيل ▼"}</button>${editL}${delL}</div>
+   </div>
+   <div class="lec-details" onclick="event.stopPropagation()">
+    ${l.notes?`<div style="font-size:13px;white-space:pre-wrap;margin-bottom:6px">${esc(l.notes)}</div>`:""}
+    ${attL}${galleryHtml(imgs,allowDl,"lec_"+l.id)}
+   </div>
+  </div>`;
+ }).join("")||'<div class="meta">لا توجد محاضرات مضافة لهذه المادة بعد.</div>';
+
+ const subHws=homeworks.filter(h=>h.subjectId===subId);
+ const subHwsHtml=subHws.map(homeworkCardHtml).join("")||'<div class="meta">لا توجد واجبات مضافة لهذه المادة بعد.</div>';
+
+ const uploadBox=canEditSub?`
   <div class="card" style="margin-top:12px">
-   <label for="subAddFile_${esc(subId)}">إضافة ملف جديد للمحاضرة (صورة، PDF، Word، PowerPoint - حتى 10MB)</label>
+   <label for="subAddFile_${esc(subId)}">إضافة ملف منهج جديد للمادة (صورة، PDF، Word، PowerPoint - حتى 10MB)</label>
    <input id="subAddFile_${esc(subId)}" type="file" accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation">
    <button class="sec" onclick="attachFileToSubject('${esc(subId)}')">رفع الملف</button>
   </div>`:"";
 
  const sNotices=Array.isArray(s.subjectNotices)?[...s.subjectNotices].reverse():[];
  const sNoticesHtml=sNotices.map(sn=>`
-  <div class="card notice" style="margin-bottom:8px;padding:12px">
+  <div class="card notice open" style="margin-bottom:8px;padding:12px">
    <span class="tag rep">${esc(sn.author||"أستاذ المادة")}</span>
    <b style="display:block;margin-top:4px;font-size:14px">${esc(sn.title||"")}</b>
    <div style="font-size:13.5px;white-space:pre-wrap;margin:4px 0">${esc(sn.body||"")}</div>
    <div class="meta">${esc(sn.date||"")}</div>
-  </div>`).join("")||'<div class="meta">لا توجد تبليغات خاصة بهذه المحاضرة بعد.</div>';
+  </div>`).join("")||'<div class="meta">لا توجد تبليغات خاصة بهذه المادة بعد.</div>';
 
  const postSubNotBox=canPostSubjectNotice(s)?`
   <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)">
-   <b>📢 نشر تبليغ خاص بالمحاضرة (يظهر للجميع)</b>
+   <b>📢 نشر تبليغ خاص بالمادة (يظهر للجميع)</b>
    <label for="subNotTitle_${esc(s.id)}">عنوان التبليغ</label>
    <input id="subNotTitle_${esc(s.id)}" placeholder="مثال: موعد كويز أو تسليم تقرير">
    <label for="subNotBody_${esc(s.id)}">تفاصيل التبليغ</label>
-   <textarea id="subNotBody_${esc(s.id)}" rows="2" placeholder="اكتب نص التبليغ الخاص بالمحاضرة"></textarea>
-   <button onclick="addSubjectNoticeItem('${esc(s.id)}')">نشر تبليغ المحاضرة</button>
+   <textarea id="subNotBody_${esc(s.id)}" rows="2" placeholder="اكتب نص التبليغ الخاص بالمادة"></textarea>
+   <button onclick="addSubjectNoticeItem('${esc(s.id)}')">نشر تبليغ المادة</button>
   </div>`:"";
 
  $("subjectDetailContent").innerHTML=`
   <div class="card">
-   <h3 style="margin-top:0">${esc(s.name)}</h3>
+   <h3 style="margin-top:0">📚 ${esc(s.name)}</h3>
    <div class="meta">التدريسي: ${esc(s.teacher||"")} · ${esc(target(s))}</div>
    <hr style="border:0;border-top:1px solid var(--line);margin:10px 0">
-   <h4>ملفات المحاضرة (${files.length})</h4>
+   <h4>📖 محاضرات المادة (${lectures.length})</h4>
+   ${lecturesHtml}
+   <hr style="border:0;border-top:1px solid var(--line);margin:12px 0 10px">
+   <h4>📝 واجبات المادة (${subHws.length})</h4>
+   ${subHwsHtml}
+   <hr style="border:0;border-top:1px solid var(--line);margin:12px 0 10px">
+   <h4>📎 ملفات المنهج العامة (${files.length})</h4>
    ${filesHtml}
   </div>${uploadBox}
   <div class="card" style="margin-top:12px">
-   <h3 style="margin-top:0">📌 تبليغات المحاضرة (${sNotices.length})</h3>
+   <h3 style="margin-top:0">📌 تبليغات المادة (${sNotices.length})</h3>
    ${sNoticesHtml}
    ${postSubNotBox}
   </div>`;
@@ -4312,24 +4775,50 @@ function renderAdmin(){
   $("admHwSubjectSelect").innerHTML='<option value="">واجب عام للقسم</option>'+deptSubjects.map(s=>`<option value="${esc(s.id)}">${esc(s.name)} (${esc(s.stage||"كل المراحل")})</option>`).join("");
   if(prevHwSub&&[...$("admHwSubjectSelect").options].some(o=>o.value===prevHwSub))$("admHwSubjectSelect").value=prevHwSub;
  }
+ if($("admLecSubjectSelect")){
+  const prevLecSub=$("admLecSubjectSelect").value;
+  $("admLecSubjectSelect").innerHTML='<option value="">-- اختر المادة الدراسية --</option>'+deptSubjects.map(s=>`<option value="${esc(s.id)}">${esc(s.name)} (${esc(s.stage||"كل المراحل")})</option>`).join("");
+  if(prevLecSub&&[...$("admLecSubjectSelect").options].some(o=>o.value===prevLecSub))$("admLecSubjectSelect").value=prevLecSub;
+ }
  if($("admAcademicLists")){
-  const subListHtml=deptSubjects.map(s=>{
-   const filesHtml=(Array.isArray(s.files)?s.files:[]).map((f,i)=>`<div class="att-box"><span class="meta">📎 ${esc(f.name||"ملف")}</span><div style="display:flex;gap:5px"><button class="act inline-sm" onclick="openSubjectFile('${esc(s.id)}',${i})">فتح</button><button class="del inline-sm" onclick="removeSubjectFile('${esc(s.id)}',${i})">حذف</button></div></div>`).join("");
-   return `<div class="subj-card" style="cursor:default;align-items:flex-start"><div class="subj-ico">📚</div><div class="subj-body"><b>${esc(s.name)}</b><span>👨‍🏫 ${esc(s.teacher||"")} · ${esc(target(s))}</span>${filesHtml}</div><div class="day-card-actions"><button class="act inline-sm" onclick="editAdminSubject('${esc(s.id)}')">تعديل</button><button class="del inline-sm" onclick="deleteDocByCollection('subjects','${esc(s.id)}')">حذف</button></div></div>`;
-  }).join("")||empty("لا توجد محاضرات في هذا القسم.");
-  const hwListHtml=deptHomeworks.map(h=>`<div class="hw-card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div style="min-width:0"><b>${esc(h.title)}</b> <span class="tag">${esc(h.subjectName||"واجب")}</span><div class="meta">⏰ ${esc(h.due||"")} · ${esc(target(h))}</div></div><div class="day-card-actions"><button class="act inline-sm" onclick="editAdminHomework('${esc(h.id)}')">تعديل</button><button class="del inline-sm" onclick="deleteDocByCollection('homeworks','${esc(h.id)}')">حذف</button></div></div>${hwViewersHtml(h)}</div>`).join("")||empty("لا توجد واجبات في هذا القسم.");
-  const scListHtml=(()=>{
-   const stages=[...new Set(deptSchedules.map(sc=>sc.stage||"all"))].sort((x,y)=>stageRank(x)-stageRank(y));
-   const di=d=>{const i=DAYS.indexOf(d);return i<0?99:i};
-   const html=stages.map(st=>{
-    const items=deptSchedules.filter(sc=>(sc.stage||"all")===st).sort((x,y)=>di(x.day)-di(y.day)||String(x.timeFrom||"").localeCompare(String(y.timeFrom||"")));
-    const days=[...new Set(items.map(sc=>sc.day))];
-    const body=days.map(d=>`<div class="sc-daytitle">📅 ${esc(d||"")}</div>`+items.filter(sc=>sc.day===d).map(sc=>schedCardHtml(sc,{extra:target(sc),actions:`<button class="act inline-sm" onclick="editAdminSchedule('${esc(sc.id)}')">تعديل</button><button class="del inline-sm" onclick="deleteDocByCollection('schedules','${esc(sc.id)}')">حذف</button>`})).join("")).join("");
-    return `<details class="sc-group" open style="--sc:${stageColor(st)}"><summary><span>🗓️ جدول ${esc(st==="all"?"كل المراحل":st)}</span><span class="cnt">${items.length} حصة</span></summary><div class="sc-body">${body}</div></details>`;
-   }).join("");
-   return html||empty("لا توجد حصص في جدول هذا القسم.");
-  })();
-  $("admAcademicLists").innerHTML=`<h3 style="margin-top:14px">📚 المحاضرات (${deptSubjects.length})</h3>${subListHtml}<h3 style="margin-top:14px">📝 الواجبات (${deptHomeworks.length})</h3>${hwListHtml}<h3 style="margin-top:14px">🗓️ الجداول (${deptSchedules.length})</h3>${scListHtml}`;
+  if(currentAcadTab==="subjects"){
+   const subListHtml=deptSubjects.map(s=>{
+    const lecCnt=Array.isArray(s.lectures)?s.lectures.length:0;
+    const hwCnt=deptHomeworks.filter(h=>h.subjectId===s.id).length;
+    const filesHtml=(Array.isArray(s.files)?s.files:[]).map((f,i)=>`<div class="att-box"><span class="meta">📎 ${esc(f.name||"ملف")}</span><div style="display:flex;gap:5px"><button class="act inline-sm" onclick="openSubjectFile('${esc(s.id)}',${i})">فتح</button><button class="del inline-sm" onclick="removeSubjectFile('${esc(s.id)}',${i})">حذف</button></div></div>`).join("");
+    return `<div class="subj-card" style="cursor:default;align-items:flex-start"><div class="subj-ico">📚</div><div class="subj-body"><b>${esc(s.name)}</b><span>👨‍🏫 ${esc(s.teacher||"")} · ${esc(target(s))} · محاضرات: ${lecCnt} · واجبات: ${hwCnt}</span>${filesHtml}</div><div class="day-card-actions"><button class="act inline-sm" onclick="editAdminSubject('${esc(s.id)}')">تعديل</button><button class="del inline-sm" onclick="deleteDocByCollection('subjects','${esc(s.id)}')">حذف</button></div></div>`;
+   }).join("")||empty("لا توجد مواد دراسية في هذا القسم.");
+   $("admAcademicLists").innerHTML=`<h3 style="margin-top:14px">📚 المواد الدراسية (${deptSubjects.length})</h3>${subListHtml}`;
+  }else if(currentAcadTab==="lectures"){
+   const allLecs=[];
+   deptSubjects.forEach(s=>(Array.isArray(s.lectures)?s.lectures:[]).forEach(l=>allLecs.push({sub:s,lec:l})));
+   const lecsHtml=allLecs.map(({sub,lec})=>{
+    const imgs=Array.isArray(lec.images)?lec.images:[];
+    const allowDl=lec.allowDownload!==false;
+    return `<div class="lec-card open"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div style="min-width:0"><b>📖 ${esc(lec.title)}</b> <span class="tag">${esc(sub.name)}</span> ${imgs.length?`<span class="tag">🖼️ ${imgs.length} صورة</span>`:""} ${!allowDl?'<span class="tag priv">👁️ اطلاع فقط</span>':""}<div class="meta">${esc(lec.author||"")} · ${esc(lec.date||"")}</div></div><div class="day-card-actions"><button class="act inline-sm" onclick="editAdminLecture('${esc(sub.id)}','${esc(lec.id)}')">تعديل</button><button class="del inline-sm" onclick="deleteLectureItem('${esc(sub.id)}','${esc(lec.id)}')">حذف</button></div></div>${galleryHtml(imgs,allowDl,"adm_lec_"+lec.id)}</div>`;
+   }).join("")||empty("لا توجد محاضرات مضافة للمواد في هذا القسم.");
+   $("admAcademicLists").innerHTML=`<h3 style="margin-top:14px">📖 محاضرات المواد (${allLecs.length})</h3>${lecsHtml}`;
+  }else if(currentAcadTab==="homeworks"){
+   const hwListHtml=deptHomeworks.map(h=>{
+    const imgs=Array.isArray(h.images)?h.images:[];
+    const allowDl=h.allowDownload!==false;
+    return `<div class="hw-card open"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div style="min-width:0"><b>${esc(h.title)}</b> <span class="tag">${esc(h.subjectName||"واجب")}</span> ${imgs.length?`<span class="tag">🖼️ ${imgs.length} صورة</span>`:""} ${!allowDl?'<span class="tag priv">👁️ اطلاع فقط</span>':""}<div class="meta">⏰ ${esc(h.due||"")} · ${esc(target(h))}</div></div><div class="day-card-actions"><button class="act inline-sm" onclick="editAdminHomework('${esc(h.id)}')">تعديل</button><button class="del inline-sm" onclick="deleteDocByCollection('homeworks','${esc(h.id)}')">حذف</button></div></div>${galleryHtml(imgs,allowDl,"adm_hw_"+h.id)}${hwViewersHtml(h)}</div>`;
+   }).join("")||empty("لا توجد واجبات في هذا القسم.");
+   $("admAcademicLists").innerHTML=`<h3 style="margin-top:14px">📝 الواجبات (${deptHomeworks.length})</h3>${hwListHtml}`;
+  }else{
+   const scListHtml=(()=>{
+    const stages=[...new Set(deptSchedules.map(sc=>sc.stage||"all"))].sort((x,y)=>stageRank(x)-stageRank(y));
+    const di=d=>{const i=DAYS.indexOf(d);return i<0?99:i};
+    const html=stages.map(st=>{
+     const items=deptSchedules.filter(sc=>(sc.stage||"all")===st).sort((x,y)=>di(x.day)-di(y.day)||String(x.timeFrom||"").localeCompare(String(y.timeFrom||"")));
+     const days=[...new Set(items.map(sc=>sc.day))];
+     const body=days.map(d=>`<div class="sc-daytitle">📅 ${esc(d||"")}</div>`+items.filter(sc=>sc.day===d).map(sc=>schedCardHtml(sc,{extra:target(sc),actions:`<button class="act inline-sm" onclick="editAdminSchedule('${esc(sc.id)}')">تعديل</button><button class="del inline-sm" onclick="deleteDocByCollection('schedules','${esc(sc.id)}')">حذف</button>`})).join("")).join("");
+     return `<details class="sc-group" open style="--sc:${stageColor(st)}"><summary><span>🗓️ جدول ${esc(st==="all"?"كل المراحل":st)}</span><span class="cnt">${items.length} حصة</span></summary><div class="sc-body">${body}</div></details>`;
+    }).join("");
+    return html||empty("لا توجد حصص في جدول هذا القسم.");
+   })();
+   $("admAcademicLists").innerHTML=`<h3 style="margin-top:14px">🗓️ الجداول (${deptSchedules.length})</h3>${scListHtml}`;
+  }
  }
 
  $("aNotices").innerHTML=`<div class="adm-feed-grid">`+(deptNotices.map(n=>{
@@ -4501,6 +4990,10 @@ fill("tSection",SECTIONS,'<option value="all">كل الشعب</option>');
 fill("rSection",SECTIONS,'<option value="all">كل الشعب</option>');
 addSubjectItem=busyWrap(addSubjectItem,"subSaveBtn");
 saveAdminSubject=busyWrap(saveAdminSubject,"admSubSaveBtn");
+saveLectureItem=busyWrap(saveLectureItem,"lecSaveBtn");
+saveAdminLecture=busyWrap(saveAdminLecture,"admLecSaveBtn");
+addHomeworkItem=busyWrap(addHomeworkItem,"hwSaveBtn");
+saveAdminHomework=busyWrap(saveAdminHomework,"admHwSaveBtn");
 publish=busyWrap(publish,"admPubBtn");
 repPublish=busyWrap(repPublish,"rPubBtn");
 attachFileToSubject=busyWrap(attachFileToSubject,null);
@@ -4593,7 +5086,7 @@ async function removeAppBanner(){
  }catch(e){alert("تعذر حذف البنر.\n("+errMsg(e)+")")}
 }
 Object.assign(window,{saveAppBanner,removeAppBanner,toggleAppBanner});
-Object.assign(window,{linkExistingSubjectToTeacher,unlinkTeacherOwnSubject,recordHomeworkView,toggleHwViewersList,stuPanelSearchRun,show,switchAuthMode,toggleSecretVisibility,requestWhatsAppCode,completeRegistration,directCodeLogin,adminLogin,logout,sTab,aTab,setFilter,onLoginDeptChange,onDeptChange,toggleStageForRole,toggleHomeSchedule,addNewDept,renameActiveDept,deleteActiveDept,saveActiveDeptLogo,saveDeptLogoFromManager,changeUserRole,assignSubjectToTeacher,addTeacherOwnSubject,toggleInlineEditUser,saveSingleStudentField,promoteStageStudents,addExamRoomItem,assignSeatsAndRooms,exportExamSeatsExcel,exportExamSeatsImage,startPrivateNoticeForStudent,publish,editAdminNotice,resetAdmForm,repPublish,editRepNotice,resetRepForm,removeNoticeAttachment,removeSubjectFile,editSubjectItem,resetSubjectForm,editHomeworkItem,resetHomeworkForm,editScheduleItem,resetScheduleForm,saveAdminSubject,editAdminSubject,resetAdminSubjectForm,saveAdminHomework,editAdminHomework,resetAdminHomeworkForm,saveAdminSchedule,editAdminSchedule,resetAdminScheduleForm,addSubjectItem,attachFileToSubject,addSubjectNoticeItem,openSubjectDetail,closeSubjectDetail,openSubjectFile,addHomeworkItem,addScheduleItem,selectScheduleDay,deleteDocByCollection,removeNotice,removeCode,resetCode,genCodes,sendSingleCodeWhatsApp,sendCodesWhatsApp,copyCodes,saveBrandSettings,resetLoginBannerImage,updateStudentPhoto,installApp,toggleBell,toggleSound,openAttachment,clearLocalFiles,toggleNoticeText,renderDeptPermissions,selectStageForMgmt,openStageStandalonePage,closeStageStandalonePage,selectSectionForMgmt,selectSubCardForMgmt,submitPrivateReply,toggleNoticeReaction,toggleViewersList});
+Object.assign(window,{acadTab,saveLectureItem,editLectureItem,deleteLectureItem,resetLectureForm,saveAdminLecture,editAdminLecture,resetAdminLectureForm,toggleLecOpen,toggleHwOpen,openImgLightbox,closeImgLightbox,downloadLightboxImg,downloadDataUrl,lightboxRegistry,linkExistingSubjectToTeacher,unlinkTeacherOwnSubject,recordHomeworkView,toggleHwViewersList,stuPanelSearchRun,show,switchAuthMode,toggleSecretVisibility,requestWhatsAppCode,completeRegistration,directCodeLogin,adminLogin,logout,sTab,aTab,setFilter,onLoginDeptChange,onDeptChange,toggleStageForRole,toggleHomeSchedule,addNewDept,renameActiveDept,deleteActiveDept,saveActiveDeptLogo,saveDeptLogoFromManager,changeUserRole,assignSubjectToTeacher,addTeacherOwnSubject,toggleInlineEditUser,saveSingleStudentField,promoteStageStudents,addExamRoomItem,assignSeatsAndRooms,exportExamSeatsExcel,exportExamSeatsImage,startPrivateNoticeForStudent,publish,editAdminNotice,resetAdmForm,repPublish,editRepNotice,resetRepForm,removeNoticeAttachment,removeSubjectFile,editSubjectItem,resetSubjectForm,editHomeworkItem,resetHomeworkForm,editScheduleItem,resetScheduleForm,saveAdminSubject,editAdminSubject,resetAdminSubjectForm,saveAdminHomework,editAdminHomework,resetAdminHomeworkForm,saveAdminSchedule,editAdminSchedule,resetAdminScheduleForm,addSubjectItem,attachFileToSubject,addSubjectNoticeItem,openSubjectDetail,closeSubjectDetail,openSubjectFile,addHomeworkItem,addScheduleItem,selectScheduleDay,deleteDocByCollection,removeNotice,removeCode,resetCode,genCodes,sendSingleCodeWhatsApp,sendCodesWhatsApp,copyCodes,saveBrandSettings,resetLoginBannerImage,updateStudentPhoto,installApp,toggleBell,toggleSound,openAttachment,clearLocalFiles,toggleNoticeText,renderDeptPermissions,selectStageForMgmt,openStageStandalonePage,closeStageStandalonePage,selectSectionForMgmt,selectSubCardForMgmt,submitPrivateReply,toggleNoticeReaction,toggleViewersList});
 </script>
 <script>
 (function(){
