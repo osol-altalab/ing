@@ -924,7 +924,7 @@ summary::-webkit-details-marker{display:none}
      <label for="lecImages">صور المحاضرة (يمكن اختيار أكثر من صورة - مخفية حتى فتح التفاصيل)</label>
      <input id="lecImages" type="file" accept="image/*" multiple>
      <label for="lecFile">ملف المحاضرة (PDF، Word، PowerPoint - اختياري)</label>
-     <input id="lecFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation">
+     <input id="lecFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation" multiple>
      <label for="lecAllowDl">صلاحية الصور والمرفقات عند الطالب</label>
      <select id="lecAllowDl"><option value="1">📥 قابل للتنزيل</option><option value="0">👁️ للاطلاع فقط (بدون تنزيل)</option></select>
      <div class="row">
@@ -946,7 +946,7 @@ summary::-webkit-details-marker{display:none}
      <label for="hwImages">صور الواجب (يمكن اختيار أكثر من صورة - مخفية حتى فتح التفاصيل)</label>
      <input id="hwImages" type="file" accept="image/*" multiple>
      <label for="hwFile">ملف مرفق للواجب (اختياري)</label>
-     <input id="hwFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation">
+     <input id="hwFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation" multiple>
      <label for="hwAllowDl">صلاحية الصور والمرفقات عند الطالب</label>
      <select id="hwAllowDl"><option value="1">📥 قابل للتنزيل</option><option value="0">👁️ للاطلاع فقط (بدون تنزيل)</option></select>
      <div class="row">
@@ -1017,7 +1017,7 @@ summary::-webkit-details-marker{display:none}
     <label for="rImages">صور التبليغ (يمكن اختيار أكثر من صورة - مخفية حتى فتح التفاصيل)</label>
     <input id="rImages" type="file" accept="image/*" multiple>
     <label for="rFile">مرفق ملف (PDF، Word، PowerPoint، أو صورة - حتى 10MB)</label>
-    <input id="rFile" type="file" accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation">
+    <input id="rFile" type="file" accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation" multiple>
     <label for="rAllowDl">صلاحية الصور والمرفقات عند الطالب</label>
     <select id="rAllowDl"><option value="1">📥 قابل للتنزيل</option><option value="0">👁️ للاطلاع فقط (بدون تنزيل)</option></select>
     <div id="rFileNote" class="meta"></div>
@@ -1220,7 +1220,7 @@ summary::-webkit-details-marker{display:none}
      <label for="aImages">صور التبليغ (يمكن اختيار أكثر من صورة - مخفية حتى فتح التفاصيل)</label>
      <input id="aImages" type="file" accept="image/*" multiple>
      <label for="aFile">مرفق ملف (PDF، Word، PowerPoint، أو صورة - حتى 10MB)</label>
-     <input id="aFile" type="file" accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation">
+     <input id="aFile" type="file" accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation" multiple>
      <label for="aAllowDl">صلاحية الصور والمرفقات عند الطالب</label>
      <select id="aAllowDl"><option value="1">📥 قابل للتنزيل</option><option value="0">👁️ للاطلاع فقط (بدون تنزيل)</option></select>
      <div id="aFileNote" class="meta"></div>
@@ -1255,7 +1255,7 @@ summary::-webkit-details-marker{display:none}
         <div><label for="admSubSection">الشعبة</label><select id="admSubSection"></select></div>
        </div>
        <label for="admSubFile">ملف منهج عام (اختياري - حتى 10MB)</label>
-       <input id="admSubFile" type="file" accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation">
+       <input id="admSubFile" type="file" accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation" multiple>
        <div class="adm-actions">
         <button id="admSubSaveBtn" onclick="saveAdminSubject()">حفظ المادة الدراسية</button>
         <button id="admSubCancelBtn" class="sec hidden" onclick="resetAdminSubjectForm()">إلغاء التعديل</button>
@@ -1276,7 +1276,7 @@ summary::-webkit-details-marker{display:none}
        <textarea id="admLecNotes" rows="2" placeholder="اكتب تفاصيل المحاضرة"></textarea>
        <div class="row">
         <div><label for="admLecImages">صور المحاضرة (عدة صور - مخفية حتى التفاصيل)</label><input id="admLecImages" type="file" accept="image/*" multiple></div>
-        <div><label for="admLecFile">ملف مرفق (PDF / Word / PPT - اختياري)</label><input id="admLecFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation"></div>
+        <div><label for="admLecFile">ملف مرفق (PDF / Word / PPT - اختياري)</label><input id="admLecFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation" multiple></div>
        </div>
        <label for="admLecAllowDl">صلاحية الصور والمرفقات عند الطالب</label>
        <select id="admLecAllowDl"><option value="1">📥 قابل للتنزيل</option><option value="0">👁️ للاطلاع فقط (بدون تنزيل)</option></select>
@@ -1301,7 +1301,7 @@ summary::-webkit-details-marker{display:none}
        <textarea id="admHwDesc" rows="2" placeholder="اكتب تفاصيل الواجب"></textarea>
        <div class="row">
         <div><label for="admHwImages">صور الواجب (عدة صور - مخفية حتى التفاصيل)</label><input id="admHwImages" type="file" accept="image/*" multiple></div>
-        <div><label for="admHwFile">ملف مرفق للواجب (اختياري)</label><input id="admHwFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation"></div>
+        <div><label for="admHwFile">ملف مرفق للواجب (اختياري)</label><input id="admHwFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation" multiple></div>
        </div>
        <label for="admHwAllowDl">صلاحية الصور والمرفقات عند الطالب</label>
        <select id="admHwAllowDl"><option value="1">📥 قابل للتنزيل</option><option value="0">👁️ للاطلاع فقط (بدون تنزيل)</option></select>
@@ -2584,14 +2584,15 @@ async function gzipDecompressBytes(bytes){
  return new Uint8Array(ab);
 }
 
-async function readAttachment(inputId){
- const f=$(inputId).files[0];if(!f)return null;
- if(f.type.startsWith("image/")){
-  const data=await compressImage(f,1100,0.76);
+async function readSingleFileItem(f,idx,total){
+ if(!f)return null;
+ if(f.type&&f.type.startsWith("image/")){
+  setBusyText("⏳ ضغط ملف/صورة "+(idx+1)+"/"+total);
+  const data=await compressImage(f,1024,0.75);
   return{name:f.name,type:"image/jpeg",data};
  }
  if(f.size>MAX_FILE_BYTES){
-  alert("حجم الملف كبير جداً (الحد الأقصى 10 ميغابايت).");
+  alert("حجم الملف ("+f.name+") كبير جداً (الحد الأقصى 10 ميغابايت).");
   throw new Error("size");
  }
  const mime=guessMime(f);
@@ -2615,7 +2616,7 @@ async function readAttachment(inputId){
   payloadB64=gzB64;compressed=true;
  }
 
- const chunkId="fc_"+Date.now()+"_"+Math.random().toString(36).slice(2,8);
+ const chunkId="fc_"+Date.now()+"_"+idx+"_"+Math.random().toString(36).slice(2,7);
  const chunks=[];
  for(let i=0;i<payloadB64.length;i+=CHUNK_B64_SIZE){
   chunks.push(payloadB64.slice(i,i+CHUNK_B64_SIZE));
@@ -2623,7 +2624,7 @@ async function readAttachment(inputId){
  await authReady;
  try{
   for(let i=0;i<chunks.length;i++){
-   setBusyText("⏳ جارٍ رفع الملف "+(i+1)+"/"+chunks.length);
+   setBusyText("⏳ جارٍ رفع الملف "+(idx+1)+"/"+total+" ("+(i+1)+"/"+chunks.length+")");
    await Promise.race([
     setDoc(doc(db,"file_chunks",chunkId+"_"+i),{
      chunkId,index:i,data:chunks[i],createdAt:serverTimestamp()
@@ -2638,6 +2639,32 @@ async function readAttachment(inputId){
  }
  return{name:f.name,type:mime,chunkId,chunkCount:chunks.length,compressed,size:f.size};
 }
+
+async function readMultipleAttachments(inputId){
+ const inp=$(inputId);
+ if(!inp||!inp.files||!inp.files.length)return[];
+ const files=Array.from(inp.files);
+ const out=[];
+ for(let i=0;i<files.length;i++){
+  const item=await readSingleFileItem(files[i],i,files.length);
+  if(item)out.push(item);
+ }
+ const inlineBytes=out.reduce((acc,x)=>{
+  const s=(x.data&&x.data.length)||(x.compressedData&&x.compressedData.length)||0;
+  return acc+s;
+ },0);
+ if(inlineBytes>820*1024){
+  alert("مجموع حجم الملفات المضمنة كبير جداً، يرجى تقليل عدد الملفات أو حجمها.");
+  throw new Error("size");
+ }
+ return out;
+}
+
+async function readAttachment(inputId){
+ const list=await readMultipleAttachments(inputId);
+ return list.length?list[0]:null;
+}
+
 async function readMultipleImages(inputId){
  const inp=$(inputId);
  if(!inp||!inp.files||!inp.files.length)return[];
@@ -2656,6 +2683,22 @@ async function readMultipleImages(inputId){
  }
  return out;
 }
+
+async function collectCombinedUploads(fileInputId,imgInputId){
+ const docs=await readMultipleAttachments(fileInputId);
+ const imgs=await readMultipleImages(imgInputId);
+ const combined=[...docs,...imgs];
+ const totalBytes=combined.reduce((acc,x)=>{
+  const s=(x.data&&x.data.length)||(x.compressedData&&x.compressedData.length)||0;
+  return acc+s;
+ },0);
+ if(totalBytes>850*1024){
+  alert("مجموع حجم الملفات والصور كبير جداً، يرجى تقليل عددها أو حجمها.");
+  throw new Error("size");
+ }
+ return{docs,imgs,combined};
+}
+
 function downloadDataUrl(dataUrl,name){
  if(!dataUrl)return;
  const a=document.createElement("a");
@@ -2698,10 +2741,13 @@ function galleryHtml(images,allowDownload,prefix){
 }
 async function cacheAttachmentsLocally(list){
  for(const n of list){
-  if(n.att&&n.att.data){
+  const items=[];
+  if(n.att&&n.att.data)items.push({id:n.id,obj:n.att});
+  if(Array.isArray(n.attachments))n.attachments.forEach((a,i)=>{if(a&&a.data)items.push({id:n.id+"_a_"+i,obj:a})});
+  for(const it of items){
    try{
-    const ex=await idb.get(n.id);
-    if(!ex)await idb.put({id:n.id,name:n.att.name,type:n.att.type,data:n.att.data,savedAt:Date.now()});
+    const ex=await idb.get(it.id);
+    if(!ex)await idb.put({id:it.id,name:it.obj.name,type:it.obj.type,data:it.obj.data,savedAt:Date.now()});
    }catch(e){}
   }
  }
@@ -2740,25 +2786,79 @@ async function resolveAttachmentData(fileId,obj){
  }
  return null;
 }
-async function openAttachment(fileId,fallbackObj=null){
+async function fetchResolvedAttachment(fileId,fallbackObj=null){
  let item=await idb.get(fileId);
  if(!item){
   const n=notices.find(x=>x.id===fileId);
   const srcObj=(n&&n.att)?n.att:fallbackObj;
   if(srcObj){
    try{item=await resolveAttachmentData(fileId,srcObj)}
-   catch(e){alert("تعذر تحميل أو فك ضغط الملف.");return}
+   catch(e){alert("تعذر تحميل أو فك ضغط الملف.");return null}
   }
  }
- if(!item||!item.data){alert("الملف غير متوفر.");return}
+ if(!item||!item.data){alert("الملف غير متوفر.");return null}
  try{await idb.put(item);cachedFileIds.add(fileId)}catch(e){}
- const a=document.createElement("a");a.href=item.data;a.download=item.name||"attachment";document.body.appendChild(a);a.click();a.remove();
+ return item;
+}
+function dataUrlToBlobUrl(dataUrl,fallbackMime="application/octet-stream"){
+ const parts=String(dataUrl||"").split(",");
+ if(parts.length<2)return dataUrl;
+ const mimeMatch=parts[0].match(/data:([^;]+);base64/i);
+ const mime=(mimeMatch&&mimeMatch[1])||fallbackMime;
+ const bytes=base64ToBytes(parts[1]);
+ const blob=new Blob([bytes],{type:mime});
+ return URL.createObjectURL(blob);
+}
+async function viewAttachment(fileId,fallbackObj=null){
+ const item=await fetchResolvedAttachment(fileId,fallbackObj);
+ if(!item||!item.data)return;
+ if(item.type&&item.type.startsWith("image/")){
+  const k="view_"+fileId;
+  lightboxRegistry.set(k,{data:item.data,name:item.name||"image.jpg",allowDl:true});
+  openImgLightbox(k);
+  return;
+ }
+ const blobUrl=dataUrlToBlobUrl(item.data,item.type||"application/octet-stream");
+ const win=window.open(blobUrl,"_blank","noopener,noreferrer");
+ if(!win){
+  const a=document.createElement("a");
+  a.href=blobUrl;a.target="_blank";a.rel="noopener noreferrer";
+  document.body.appendChild(a);a.click();a.remove();
+ }
+ setTimeout(()=>{try{if(String(blobUrl).startsWith("blob:"))URL.revokeObjectURL(blobUrl)}catch(_){}},60000);
+}
+async function openAttachment(fileId,fallbackObj=null){
+ const item=await fetchResolvedAttachment(fileId,fallbackObj);
+ if(!item||!item.data)return;
+ const blobUrl=dataUrlToBlobUrl(item.data,item.type||"application/octet-stream");
+ const a=document.createElement("a");
+ a.href=blobUrl;
+ a.download=item.name||"attachment";
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>{try{if(String(blobUrl).startsWith("blob:"))URL.revokeObjectURL(blobUrl)}catch(_){}},60000);
+}
+async function viewSubjectFile(subId,idx){
+ const s=subjects.find(x=>x.id===subId);
+ const f=s&&Array.isArray(s.files)?s.files[idx]:null;
+ if(!f)return;
+ await viewAttachment(subId+"_f_"+idx,f);
 }
 async function openSubjectFile(subId,idx){
  const s=subjects.find(x=>x.id===subId);
  const f=s&&Array.isArray(s.files)?s.files[idx]:null;
  if(!f)return;
  await openAttachment(subId+"_f_"+idx,f);
+}
+function sendUserWhatsApp(codeId){
+ const c=codes.find(x=>x.id===codeId);
+ if(!c){alert("تعذر العثور على بيانات المستخدم.");return}
+ const wa=normPhone(c.phone||"");
+ const msg="مرحباً "+((c.name||"طالب").split(" ").slice(0,2).join(" "))+"، رسالة من إدارة ("+appTitle+") - قسم "+(deptOf(c))+".";
+ if(wa){
+  window.open("https://wa.me/"+wa+"?text="+encodeURIComponent(msg),"_blank","noopener,noreferrer");
+ }else{
+  alert("لا يوجد رقم هاتف صالح مسجل لهذا المستخدم.");
+ }
 }
 
 function show(id){["login","adminLogin","student","admin"].forEach(x=>$(x).classList.add("hidden"));$(id).classList.remove("hidden");syncInstallButtonsVisibility();window.scrollTo(0,0)}
@@ -3060,8 +3160,9 @@ async function publish(){
  const targetStu=targetCode?codes.find(c=>c.id===targetCode):null;
  if(!title||!body){alert("أدخل العنوان والنص.");return}
  try{
-  const att=await readAttachment("aFile");
-  const newImgs=await readMultipleImages("aImages");
+  const upA=await collectCombinedUploads("aFile","aImages");
+  const att=upA.docs[0]||null;
+  const newImgs=upA.imgs;
   const allowDownload=$("aAllowDl")?$("aAllowDl").value!=="0":true;
   const payload={
    title,body,allowDownload,
@@ -3072,12 +3173,15 @@ async function publish(){
   };
   if(ch==="private_student"){payload.targetStudentCode=targetCode;payload.targetStudentName=(targetStu&&targetStu.name)||"طالب"}
   if(att)payload.att=att;
+  if(upA.docs.length>1)payload.attachments=upA.docs.slice(1);
   if(editId){
    const ex=notices.find(x=>x.id===editId);
    if(newImgs.length)payload.images=[...(ex&&Array.isArray(ex.images)?ex.images:[]),...newImgs];
+   if(upA.docs.length>1)payload.attachments=[...(ex&&Array.isArray(ex.attachments)?ex.attachments:[]),...upA.docs.slice(1)];
    await updateDoc(doc(db,"notices",editId),payload);
   }else{
    payload.images=newImgs;
+   if(upA.docs.length>1)payload.attachments=upA.docs.slice(1);
    payload.author="الأدمن الرئيسي";payload.authorRole="admin";payload.authorCode="ADMIN";payload.replies=[];payload.views=[];payload.reactions={};payload.createdAt=serverTimestamp();
    await addDoc(collection(db,"notices"),payload);
   }
@@ -3119,19 +3223,23 @@ async function repPublish(){
  const sec=(ch==="private_student"&&targetStu)?(targetStu.section||"all"):(me.role==="rep"?"all":($("rSection").value||"all"));
  if(!title||!body){alert("أدخل العنوان والنص.");return}
  try{
-  const att=await readAttachment("rFile");
-  const newImgs=await readMultipleImages("rImages");
+  const upR=await collectCombinedUploads("rFile","rImages");
+  const att=upR.docs[0]||null;
+  const newImgs=upR.imgs;
   const allowDownload=$("rAllowDl")?$("rAllowDl").value!=="0":true;
   const payload={title,body,allowDownload,dept:ch==="private_student"&&targetStu?deptOf(targetStu):(me.dept||DEFAULT_DEPTS[0]),stage:st,section:sec,priority:$("rPriority").value||"normal",channel:ch};
   if(ch==="private_student"){payload.targetStudentCode=targetCode;payload.targetStudentName=(targetStu&&targetStu.name)||"طالب"}
   if(att)payload.att=att;
+  if(upR.docs.length>1)payload.attachments=upR.docs.slice(1);
   if(editId){
    const existing=notices.find(x=>x.id===editId);
    if(!existing||!canManageNotice(me,existing)){alert("لا تملك صلاحية تعديل هذا التبليغ.");return}
    if(newImgs.length)payload.images=[...(Array.isArray(existing.images)?existing.images:[]),...newImgs];
+   if(upR.docs.length>1)payload.attachments=[...(Array.isArray(existing.attachments)?existing.attachments:[]),...upR.docs.slice(1)];
    await updateDoc(doc(db,"notices",editId),payload);
   }else{
    payload.images=newImgs;
+   if(upR.docs.length>1)payload.attachments=upR.docs.slice(1);
    payload.author=authorDisplay(me);payload.authorRole=me.role;payload.authorCode=me.code;payload.replies=[];payload.views=[];payload.reactions={};payload.createdAt=serverTimestamp();
    await addDoc(collection(db,"notices"),payload);
   }
@@ -3350,8 +3458,9 @@ async function saveLectureItem(){
  const s=subjects.find(x=>x.id===subId);
  if(!s||!canManageSubjectContent(me,s)){alert("لا تملك صلاحية إضافة أو تعديل محاضرات هذه المادة.");return}
  try{
-  const newImgs=await readMultipleImages("lecImages");
-  const att=await readAttachment("lecFile");
+  const upL=await collectCombinedUploads("lecFile","lecImages");
+  const newImgs=upL.imgs;
+  const att=upL.docs[0]||null;
   const list=Array.isArray(s.lectures)?[...s.lectures]:[];
   if(editId&&editSubId===subId){
    const idx=list.findIndex(l=>l.id===editId);
@@ -3360,7 +3469,8 @@ async function saveLectureItem(){
    list[idx]={
     ...ex,title,notes,allowDownload,
     images:newImgs.length?[...(Array.isArray(ex.images)?ex.images:[]),...newImgs]:(ex.images||[]),
-    att:att||ex.att||null
+    att:att||ex.att||null,
+    attachments:upL.docs.length>1?[...(Array.isArray(ex.attachments)?ex.attachments:[]),...upL.docs.slice(1)]:(ex.attachments||[])
    };
    await updateDoc(doc(db,"subjects",subId),{lectures:list});
    resetLectureForm();
@@ -3372,6 +3482,8 @@ async function saveLectureItem(){
    title,notes,allowDownload,
    images:newImgs,
    att:att||null,
+   attachments:upH.docs.slice(1),
+   attachments:upL.docs.slice(1),
    author:isAdminView?"الأدمن الرئيسي":authorDisplay(me),
    authorCode:isAdminView?"ADMIN":(me&&me.code)||"",
    date:new Date().toLocaleString("ar-IQ")
@@ -3459,8 +3571,9 @@ async function addHomeworkItem(){
  const deptName=sub?deptOf(sub):(isAdminView?activeDept:(me.dept||DEFAULT_DEPTS[0]));
  const isRepUploader=!isAdminView&&me&&me.role==="rep";
  try{
-  const newImgs=await readMultipleImages("hwImages");
-  const att=await readAttachment("hwFile");
+  const upH=await collectCombinedUploads("hwFile","hwImages");
+  const newImgs=upH.imgs;
+  const att=upH.docs[0]||null;
   if(editId){
    const existing=homeworks.find(x=>x.id===editId);
    if(!existing||!canManageItem(me,existing)){alert("لا تملك صلاحية تعديل هذا الواجب.");return}
@@ -3473,6 +3586,7 @@ async function addHomeworkItem(){
    };
    if(newImgs.length)upd.images=[...(Array.isArray(existing.images)?existing.images:[]),...newImgs];
    if(att)upd.att=att;
+   if(upH.docs.length>1)upd.attachments=[...(Array.isArray(existing.attachments)?existing.attachments:[]),...upH.docs.slice(1)];
    await updateDoc(doc(db,"homeworks",editId),upd);
    resetHomeworkForm();
    alert("تم تحديث الواجب بنجاح.");
@@ -3600,11 +3714,11 @@ async function saveAdminSubject(){
  const section=$("admSubSection").value||"all";
  if(!name){alert("أدخل اسم المادة أو المحاضرة.");return}
  try{
-  const att=await readAttachment("admSubFile");
+  const upSub=await readMultipleAttachments("admSubFile");
   if(editId){
    const existing=subjects.find(x=>x.id===editId);
    const upd={name,teacher,stage,section,dept:activeDept};
-   if(att)upd.files=[...(existing&&Array.isArray(existing.files)?existing.files:[]),att];
+   if(upSub.length)upd.files=[...(existing&&Array.isArray(existing.files)?existing.files:[]),...upSub];
    await updateDoc(doc(db,"subjects",editId),upd);
    resetAdminSubjectForm();alert("تم تحديث المحاضرة بنجاح.");return;
   }
@@ -3614,7 +3728,7 @@ async function saveAdminSubject(){
    authorRole:"admin",authorCode:"ADMIN",
    assignedTeachers:selAdmTid?[selAdmTid]:[],
    assignedTeacherCode:selAdmTid||"",
-   lectures:[],files:att?[att]:[],subjectNotices:[],createdAt:serverTimestamp()
+   lectures:[],files:upSub,subjectNotices:[],createdAt:serverTimestamp()
   });
   resetAdminSubjectForm();alert("تمت إضافة المحاضرة بنجاح.");
  }catch(e){if(e.message!=="size"){console.error(e);alert("تعذر حفظ المحاضرة.\n("+errMsg(e)+")")}}
@@ -3670,14 +3784,15 @@ async function saveAdminLecture(){
  if(!title){alert("أدخل عنوان المحاضرة.");return}
  const s=subjects.find(x=>x.id===subId);if(!s)return;
  try{
-  const newImgs=await readMultipleImages("admLecImages");
-  const att=await readAttachment("admLecFile");
+  const upAL=await collectCombinedUploads("admLecFile","admLecImages");
+  const newImgs=upAL.imgs;
+  const att=upAL.docs[0]||null;
   const list=Array.isArray(s.lectures)?[...s.lectures]:[];
   if(editId&&editSubId===subId){
    const idx=list.findIndex(l=>l.id===editId);
    if(idx!==-1){
     const ex=list[idx];
-    list[idx]={...ex,title,notes,allowDownload,images:newImgs.length?[...(Array.isArray(ex.images)?ex.images:[]),...newImgs]:(ex.images||[]),att:att||ex.att||null};
+    list[idx]={...ex,title,notes,allowDownload,images:newImgs.length?[...(Array.isArray(ex.images)?ex.images:[]),...newImgs]:(ex.images||[]),att:att||ex.att||null,attachments:upAL.docs.length>1?[...(Array.isArray(ex.attachments)?ex.attachments:[]),...upAL.docs.slice(1)]:(ex.attachments||[])};
     await updateDoc(doc(db,"subjects",subId),{lectures:list});
     resetAdminLectureForm();alert("تم تحديث المحاضرة بنجاح.");return;
    }
@@ -3685,7 +3800,7 @@ async function saveAdminLecture(){
   await updateDoc(doc(db,"subjects",subId),{
    lectures:arrayUnion({
     id:"lec_"+Date.now()+"_"+Math.random().toString(36).slice(2,6),
-    title,notes,allowDownload,images:newImgs,att:att||null,
+    title,notes,allowDownload,images:newImgs,att:att||null,attachments:upAL.docs.slice(1),
     author:"الأدمن الرئيسي",authorCode:"ADMIN",date:new Date().toLocaleString("ar-IQ")
    })
   });
@@ -3729,8 +3844,9 @@ async function saveAdminHomework(){
  if(!title){alert("أدخل عنوان الواجب.");return}
  const sub=subjects.find(s=>s.id===subId);
  try{
-  const newImgs=await readMultipleImages("admHwImages");
-  const att=await readAttachment("admHwFile");
+  const upAH=await collectCombinedUploads("admHwFile","admHwImages");
+  const newImgs=upAH.imgs;
+  const att=upAH.docs[0]||null;
   if(editId){
    const ex=homeworks.find(x=>x.id===editId);
    const upd={
@@ -3739,12 +3855,13 @@ async function saveAdminHomework(){
    };
    if(newImgs.length)upd.images=[...(ex&&Array.isArray(ex.images)?ex.images:[]),...newImgs];
    if(att)upd.att=att;
+   if(upAH.docs.length>1)upd.attachments=[...(ex&&Array.isArray(ex.attachments)?ex.attachments:[]),...upAH.docs.slice(1)];
    await updateDoc(doc(db,"homeworks",editId),upd);
    resetAdminHomeworkForm();alert("تم تحديث الواجب بنجاح.");return;
   }
   await addDoc(collection(db,"homeworks"),{
    subjectId:subId||"",subjectName:sub?sub.name:"واجب عام",title,due,desc,allowDownload,
-   images:newImgs,att:att||null,
+   images:newImgs,att:att||null,attachments:upAH.docs.slice(1),
    dept:activeDept,stage:sub?(sub.stage||"all"):"all",section:sub?(sub.section||"all"):"all",
    authorRole:"admin",authorCode:"ADMIN",createdAt:serverTimestamp()
   });
@@ -4221,24 +4338,54 @@ function renderStageExplorerHtml(scopeKey,deptName){
  </div>`;
 }
 
+function fileActionPairHtml(fileId,objRefExpr,allowDl,stopProp=false){
+ const sp=stopProp?"event.stopPropagation();":"";
+ if(!allowDl)return `<span class="meta">👁️ اطلاع فقط</span>`;
+ return `<button type="button" class="act inline-sm" onclick="${sp}viewAttachment('${esc(fileId)}',${objRefExpr})">👁️ فتح</button><button type="button" class="act inline-sm" onclick="${sp}openAttachment('${esc(fileId)}',${objRefExpr})">⬇️ تنزيل</button>`;
+}
+function docAttachmentsListHtml(primaryAtt,extraList,baseId,getterPrefix,allowDl,stopProp=false,canDel=false,onDelFn=""){
+ const list=[];
+ if(primaryAtt&&primaryAtt.name)list.push({att:primaryAtt,idx:-1,fileId:baseId,ref:`(${getterPrefix}.att)`});
+ if(Array.isArray(extraList)){
+  extraList.forEach((a,i)=>{
+   if(a&&a.name)list.push({att:a,idx:i,fileId:baseId+"_doc_"+i,ref:`((${getterPrefix}.attachments||[])[${i}])`});
+  });
+ }
+ if(!list.length)return "";
+ return list.map(entry=>{
+  const nm=String(entry.att.name||"").toLowerCase();
+  const ico=nm.endsWith(".pdf")?"📕":((nm.endsWith(".ppt")||nm.endsWith(".pptx"))?"📙":"📘");
+  const cachedBadge=entry.idx===-1&&cachedFileIds.has(entry.fileId)?'<span class="tag ok">✓ محمّل</span>':"";
+  const delBtn=(canDel&&entry.idx===-1&&onDelFn)?`<button type="button" class="del inline-sm" onclick="${stopProp?"event.stopPropagation();":""}${onDelFn}">🗑️ حذف المرفق</button>`:"";
+  return `<div class="att-box${stopProp?"":" notice-details-extra"}" style="margin-top:6px"><span class="meta">${ico} ${esc(entry.att.name)} ${cachedBadge}</span><div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">${fileActionPairHtml(entry.fileId,entry.ref,allowDl,stopProp)}${delBtn}</div></div>`;
+ }).join("");
+}
+
 function attHtml(n){
  const allowDl=n.allowDownload!==false;
  const gal=galleryHtml(n.images,allowDl,"not_"+n.id);
- if(!n.att)return gal;
- const isCached=cachedFileIds.has(n.id);
- const cachedBadge=isCached?'<span class="tag ok">✓ محمّل</span>':"";
- const delAttBtn=canManageNotice(me,n)?`<button class="del inline-sm" onclick="removeNoticeAttachment('${esc(n.id)}')">🗑️ حذف المرفق</button>`:"";
- if(n.att.type&&n.att.type.startsWith("image/")){
-  const key="not_att_"+n.id;
-  lightboxRegistry.set(key,{data:n.att.data,name:n.att.name||"image.jpg",allowDl});
-  const protAttr=allowDl?"":' img-protected" oncontextmenu="return false" draggable="false';
-  const dlBtn=allowDl?`<button class="act inline-sm" onclick="openAttachment('${esc(n.id)}')">⬇️ تنزيل</button>`:`<span class="meta">👁️ للاطلاع فقط</span>`;
-  return `<img class="att-img${protAttr}" src="${n.att.data}" alt="${esc(n.att.name)}" onclick="openImgLightbox('${esc(key)}')"><div class="att-box notice-details-extra"><span class="meta">🖼️ ${esc(n.att.name)} ${cachedBadge}</span><div style="display:flex;gap:5px;align-items:center">${dlBtn}${delAttBtn}</div></div>`+gal;
+ const canDel=canManageNotice(me,n);
+ const delFn=`removeNoticeAttachment('${esc(n.id)}')`;
+ let primaryHtml="";
+ if(n.att){
+  const isCached=cachedFileIds.has(n.id);
+  const cachedBadge=isCached?'<span class="tag ok">✓ محمّل</span>':"";
+  const delAttBtn=canDel?`<button class="del inline-sm" onclick="${delFn}">🗑️ حذف المرفق</button>`:"";
+  if(n.att.type&&n.att.type.startsWith("image/")){
+   const key="not_att_"+n.id;
+   lightboxRegistry.set(key,{data:n.att.data,name:n.att.name||"image.jpg",allowDl});
+   const protAttr=allowDl?"":' img-protected" oncontextmenu="return false" draggable="false';
+   const dlBtn=allowDl?`<button type="button" class="act inline-sm" onclick="openAttachment('${esc(n.id)}')">⬇️ تنزيل</button>`:`<span class="meta">👁️ للاطلاع فقط</span>`;
+   primaryHtml=`<img class="att-img${protAttr}" src="${n.att.data}" alt="${esc(n.att.name)}" onclick="openImgLightbox('${esc(key)}')"><div class="att-box notice-details-extra"><span class="meta">🖼️ ${esc(n.att.name)} ${cachedBadge}</span><div style="display:flex;gap:5px;align-items:center">${dlBtn}${delAttBtn}</div></div>`;
+  }else{
+   const nm=String(n.att.name||"").toLowerCase();
+   const ico=nm.endsWith(".pdf")?"📕":((nm.endsWith(".ppt")||nm.endsWith(".pptx"))?"📙":"📘");
+   const actPair=fileActionPairHtml(n.id,`((notices.find(x=>x.id==='${esc(n.id)}')||{}).att)`,allowDl,false);
+   primaryHtml=`<div class="att-box notice-details-extra"><span class="meta">${ico} ${esc(n.att.name)} ${cachedBadge}</span><div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">${actPair}${delAttBtn}</div></div>`;
+  }
  }
- const nm=String(n.att.name||"").toLowerCase();
- const ico=nm.endsWith(".pdf")?"📕":((nm.endsWith(".ppt")||nm.endsWith(".pptx"))?"📙":"📘");
- const fileDlBtn=allowDl?`<button class="act inline-sm" onclick="openAttachment('${esc(n.id)}')">فتح / حفظ</button>`:`<span class="meta">👁️ للاطلاع فقط</span>`;
- return `<div class="att-box notice-details-extra"><span class="meta">${ico} ${esc(n.att.name)} ${cachedBadge}</span><div style="display:flex;gap:5px;align-items:center">${fileDlBtn}${delAttBtn}</div></div>`+gal;
+ const extraDocsHtml=docAttachmentsListHtml(null,n.attachments,n.id,`(notices.find(x=>x.id==='${esc(n.id)}')||{})`,allowDl,false,false,"");
+ return primaryHtml+extraDocsHtml+gal;
 }
 
 function reactionsAndViewersHtml(n){
@@ -4458,7 +4605,7 @@ function homeworkCardHtml(h){
  const dlBadge=!allowDl?'<span class="tag priv">👁️ للاطلاع فقط</span>':"";
  const editBtn=canManageItem(me,h)?`<button class="act inline-sm" onclick="event.stopPropagation();editHomeworkItem('${esc(h.id)}')">تعديل</button>`:"";
  const delBtn=canManageItem(me,h)?`<button class="del inline-sm" onclick="event.stopPropagation();deleteDocByCollection('homeworks','${esc(h.id)}')">حذف</button>`:"";
- const attLink=(h.att&&h.att.name)?`<div class="att-box" style="margin-top:8px"><span class="meta">📎 ${esc(h.att.name)}</span>${allowDl?`<button class="act inline-sm" onclick="event.stopPropagation();openAttachment('${esc(h.id)}',homeworks.find(x=>x.id==='${esc(h.id)}').att)">فتح / حفظ</button>`:`<span class="meta">👁️ اطلاع فقط</span>`}</div>`:"";
+ const attLink=docAttachmentsListHtml(h.att,h.attachments,h.id,`(homeworks.find(x=>x.id==='${esc(h.id)}')||{})`,allowDl,true,false,"");
  const descHtml=h.desc?`<div style="font-size:13px;white-space:pre-wrap;margin-bottom:6px">${esc(h.desc)}</div>`:"";
  return `<div class="hw-card ${isOpen?"open":""}" onclick="toggleHwOpen('${esc(h.id)}')" style="cursor:pointer">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
@@ -4526,8 +4673,8 @@ function subjFilesHtml(s,stop){
  const files=Array.isArray(s.files)?s.files:[];
  if(!files.length)return "";
  return `<div class="subj-files">`+files.map((f,i)=>{
-  const delF=canManageItem(me,s)?`<button class="del inline-sm" onclick="${st}removeSubjectFile('${esc(s.id)}',${i})">حذف</button>`:"";
-  return `<div class="att-box"><span class="meta">📎 ${esc(f.name||"ملف")}</span><div><button class="act inline-sm" onclick="${st}openSubjectFile('${esc(s.id)}',${i})">فتح / حفظ</button>${delF}</div></div>`;
+  const delF=canManageItem(me,s)?`<button type="button" class="del inline-sm" onclick="${st}removeSubjectFile('${esc(s.id)}',${i})">حذف</button>`:"";
+  return `<div class="att-box"><span class="meta">📎 ${esc(f.name||"ملف")}</span><div><button type="button" class="act inline-sm" onclick="${st}viewSubjectFile('${esc(s.id)}',${i})">👁️ فتح</button><button type="button" class="act inline-sm" onclick="${st}openSubjectFile('${esc(s.id)}',${i})">⬇️ تنزيل</button>${delF}</div></div>`;
  }).join("")+`</div>`;
 }
 
@@ -4551,7 +4698,7 @@ function openSubjectDetail(subId){
   const dlBadge=!allowDl?'<span class="tag priv">👁️ للاطلاع فقط</span>':"";
   const editL=canEditContent?`<button class="act inline-sm" onclick="event.stopPropagation();editLectureItem('${esc(subId)}','${esc(l.id)}')">تعديل</button>`:"";
   const delL=canEditContent?`<button class="del inline-sm" onclick="event.stopPropagation();deleteLectureItem('${esc(subId)}','${esc(l.id)}')">حذف</button>`:"";
-  const attL=(l.att&&l.att.name)?`<div class="att-box" style="margin-top:8px"><span class="meta">📎 ${esc(l.att.name)}</span>${allowDl?`<button class="act inline-sm" onclick="event.stopPropagation();openAttachment('${esc(l.id)}',subjects.find(x=>x.id==='${esc(subId)}').lectures.find(y=>y.id==='${esc(l.id)}').att)">فتح / حفظ</button>`:`<span class="meta">👁️ اطلاع فقط</span>`}</div>`:"";
+  const attL=docAttachmentsListHtml(l.att,l.attachments,l.id,`(((subjects.find(x=>x.id==='${esc(subId)}')||{}).lectures||[]).find(y=>y.id==='${esc(l.id)}')||{})`,allowDl,true,false,"");
   return `<div class="lec-card ${isOpen?"open":""}" onclick="toggleLecOpen('${esc(l.id)}')" style="cursor:pointer">
    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
     <div style="min-width:0"><b>📖 ${esc(l.title)}</b> ${imgBadge} ${dlBadge}<div class="meta">${esc(l.author||"")} · ${esc(l.date||"")}</div></div>
@@ -4662,7 +4809,7 @@ function userRowHtml(s){
  const privBtn=((s.role||"student")==="student")&&canSendPrivateNotice(me)?`<button class="act" onclick="startPrivateNoticeForStudent('${esc(s.id)}')">📩 خاص</button>`:"";
  const examTag=(hasSeatBadge(s.role)&&(s.seatNumber||s.examRoom))?`<span class="tag">رقم: ${esc(s.seatNumber||"-")} · ${esc(s.examRoom||"-")}</span>`:"";
  const assignSel=teacherSubjectAssignHtml(s);
- return `<div class="stu"><div><b>${esc(s.name||"مستخدم")}</b> <span class="tag rep">${esc(roleLabel(s.role))}</span> ${badge} ${examTag}<br><span class="meta">شعبة ${esc(s.section||"all")} · <span class="ltr" style="display:inline-block">+${esc(s.phone||"")}</span> · <span class="ltr" style="display:inline-block">${esc(s.id)}</span></span></div>${assignSel}${privBtn}<button class="act" onclick="toggleInlineEditUser('${esc(s.id)}')">✏️ تعديل</button>${roleSelectHtml(s.id,s.role)}<button class="del" onclick="resetCode('${esc(s.id)}')">تفريغ</button>${isAdminView?`<button class="del" onclick="removeCode('${esc(s.id)}')">حذف</button>`:""}${inlineEditPanelHtml(s)}</div>`;
+ return `<div class="stu"><div><b>${esc(s.name||"مستخدم")}</b> <span class="tag rep">${esc(roleLabel(s.role))}</span> ${badge} ${examTag}<br><span class="meta">شعبة ${esc(s.section||"all")} · <span class="ltr" style="display:inline-block">+${esc(s.phone||"")}</span> · <span class="ltr" style="display:inline-block">${esc(s.id)}</span></span></div>${assignSel}${privBtn}<button class="act" onclick="sendUserWhatsApp('${esc(s.id)}')">💬 واتساب</button><button class="act" onclick="toggleInlineEditUser('${esc(s.id)}')">✏️ تعديل</button>${roleSelectHtml(s.id,s.role)}<button class="del" onclick="resetCode('${esc(s.id)}')">تفريغ</button>${isAdminView?`<button class="del" onclick="removeCode('${esc(s.id)}')">حذف</button>`:""}${inlineEditPanelHtml(s)}</div>`;
 }
 
 function renderDeptPermissions(){
@@ -5181,7 +5328,7 @@ async function removeAppBanner(){
  }catch(e){alert("تعذر حذف البنر.\n("+errMsg(e)+")")}
 }
 Object.assign(window,{saveAppBanner,removeAppBanner,toggleAppBanner});
-Object.assign(window,{setSubDetailTab,onSchedSubjectPick,acadTab,saveLectureItem,editLectureItem,deleteLectureItem,resetLectureForm,saveAdminLecture,editAdminLecture,resetAdminLectureForm,toggleLecOpen,toggleHwOpen,openImgLightbox,closeImgLightbox,downloadLightboxImg,downloadDataUrl,lightboxRegistry,linkExistingSubjectToTeacher,unlinkTeacherOwnSubject,recordHomeworkView,toggleHwViewersList,stuPanelSearchRun,show,switchAuthMode,toggleSecretVisibility,requestWhatsAppCode,completeRegistration,directCodeLogin,adminLogin,logout,sTab,aTab,setFilter,onLoginDeptChange,onDeptChange,toggleStageForRole,toggleHomeSchedule,addNewDept,renameActiveDept,deleteActiveDept,saveActiveDeptLogo,saveDeptLogoFromManager,changeUserRole,assignSubjectToTeacher,addTeacherOwnSubject,toggleInlineEditUser,saveSingleStudentField,promoteStageStudents,addExamRoomItem,assignSeatsAndRooms,exportExamSeatsExcel,exportExamSeatsImage,startPrivateNoticeForStudent,publish,editAdminNotice,resetAdmForm,repPublish,editRepNotice,resetRepForm,removeNoticeAttachment,removeSubjectFile,editSubjectItem,resetSubjectForm,editHomeworkItem,resetHomeworkForm,editScheduleItem,resetScheduleForm,saveAdminSubject,editAdminSubject,resetAdminSubjectForm,saveAdminHomework,editAdminHomework,resetAdminHomeworkForm,saveAdminSchedule,editAdminSchedule,resetAdminScheduleForm,addSubjectItem,attachFileToSubject,addSubjectNoticeItem,openSubjectDetail,closeSubjectDetail,openSubjectFile,addHomeworkItem,addScheduleItem,selectScheduleDay,deleteDocByCollection,removeNotice,removeCode,resetCode,genCodes,sendSingleCodeWhatsApp,sendCodesWhatsApp,copyCodes,saveBrandSettings,resetLoginBannerImage,updateStudentPhoto,installApp,toggleBell,toggleSound,openAttachment,clearLocalFiles,toggleNoticeText,renderDeptPermissions,selectStageForMgmt,openStageStandalonePage,closeStageStandalonePage,selectSectionForMgmt,selectSubCardForMgmt,submitPrivateReply,toggleNoticeReaction,toggleViewersList});
+Object.assign(window,{setSubDetailTab,onSchedSubjectPick,acadTab,saveLectureItem,editLectureItem,deleteLectureItem,resetLectureForm,saveAdminLecture,editAdminLecture,resetAdminLectureForm,toggleLecOpen,toggleHwOpen,openImgLightbox,closeImgLightbox,downloadLightboxImg,downloadDataUrl,lightboxRegistry,linkExistingSubjectToTeacher,unlinkTeacherOwnSubject,recordHomeworkView,toggleHwViewersList,stuPanelSearchRun,show,switchAuthMode,toggleSecretVisibility,requestWhatsAppCode,completeRegistration,directCodeLogin,adminLogin,logout,sTab,aTab,setFilter,onLoginDeptChange,onDeptChange,toggleStageForRole,toggleHomeSchedule,addNewDept,renameActiveDept,deleteActiveDept,saveActiveDeptLogo,saveDeptLogoFromManager,changeUserRole,assignSubjectToTeacher,addTeacherOwnSubject,toggleInlineEditUser,saveSingleStudentField,promoteStageStudents,addExamRoomItem,assignSeatsAndRooms,exportExamSeatsExcel,exportExamSeatsImage,startPrivateNoticeForStudent,publish,editAdminNotice,resetAdmForm,repPublish,editRepNotice,resetRepForm,removeNoticeAttachment,removeSubjectFile,editSubjectItem,resetSubjectForm,editHomeworkItem,resetHomeworkForm,editScheduleItem,resetScheduleForm,saveAdminSubject,editAdminSubject,resetAdminSubjectForm,saveAdminHomework,editAdminHomework,resetAdminHomeworkForm,saveAdminSchedule,editAdminSchedule,resetAdminScheduleForm,addSubjectItem,attachFileToSubject,addSubjectNoticeItem,openSubjectDetail,closeSubjectDetail,openSubjectFile,addHomeworkItem,addScheduleItem,selectScheduleDay,deleteDocByCollection,removeNotice,removeCode,resetCode,genCodes,sendSingleCodeWhatsApp,sendCodesWhatsApp,copyCodes,saveBrandSettings,resetLoginBannerImage,updateStudentPhoto,installApp,toggleBell,toggleSound,openAttachment,clearLocalFiles,toggleNoticeText,renderDeptPermissions,selectStageForMgmt,openStageStandalonePage,closeStageStandalonePage,selectSectionForMgmt,selectSubCardForMgmt,submitPrivateReply,toggleNoticeReaction,toggleViewersList,viewAttachment,viewSubjectFile,sendUserWhatsApp,readMultipleAttachments,collectCombinedUploads,docAttachmentsListHtml,fileActionPairHtml});
 </script>
 <script>
 (function(){
