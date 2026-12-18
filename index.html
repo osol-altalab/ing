@@ -1014,10 +1014,9 @@ summary::-webkit-details-marker{display:none}
     </div>
     <label for="rPriority">الأهمية</label>
     <select id="rPriority"><option value="normal">تبليغ عادي</option><option value="important">تبليغ مهم</option></select>
-    <label for="rImages">صور التبليغ (يمكن اختيار أكثر من صورة - مخفية حتى فتح التفاصيل)</label>
-    <input id="rImages" type="file" accept="image/*" multiple>
-    <label for="rFile">مرفق ملف (PDF، Word، PowerPoint، أو صورة - حتى 10MB)</label>
+    <label for="rFile">صور ومرفقات التبليغ (يمكن اختيار عدة صور وملفات PDF، Word، PowerPoint)</label>
     <input id="rFile" type="file" accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation" multiple>
+    <input id="rImages" type="file" accept="image/*" multiple class="hidden">
     <label for="rAllowDl">صلاحية الصور والمرفقات عند الطالب</label>
     <select id="rAllowDl"><option value="1">📥 قابل للتنزيل</option><option value="0">👁️ للاطلاع فقط (بدون تنزيل)</option></select>
     <div id="rFileNote" class="meta"></div>
@@ -1217,10 +1216,9 @@ summary::-webkit-details-marker{display:none}
      </div>
      <label for="priority">الأهمية</label>
      <select id="priority"><option value="normal">تبليغ عادي</option><option value="important">تبليغ مهم</option></select>
-     <label for="aImages">صور التبليغ (يمكن اختيار أكثر من صورة - مخفية حتى فتح التفاصيل)</label>
-     <input id="aImages" type="file" accept="image/*" multiple>
-     <label for="aFile">مرفق ملف (PDF، Word، PowerPoint، أو صورة - حتى 10MB)</label>
+     <label for="aFile">صور ومرفقات التبليغ (يمكن اختيار عدة صور وملفات PDF، Word، PowerPoint)</label>
      <input id="aFile" type="file" accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation" multiple>
+     <input id="aImages" type="file" accept="image/*" multiple class="hidden">
      <label for="aAllowDl">صلاحية الصور والمرفقات عند الطالب</label>
      <select id="aAllowDl"><option value="1">📥 قابل للتنزيل</option><option value="0">👁️ للاطلاع فقط (بدون تنزيل)</option></select>
      <div id="aFileNote" class="meta"></div>
@@ -2685,8 +2683,17 @@ async function readMultipleImages(inputId){
 }
 
 async function collectCombinedUploads(fileInputId,imgInputId){
- const docs=await readMultipleAttachments(fileInputId);
- const imgs=await readMultipleImages(imgInputId);
+ const rawDocs=await readMultipleAttachments(fileInputId);
+ const extraImgs=await readMultipleImages(imgInputId);
+ const docs=[];
+ const imgs=[...extraImgs];
+ rawDocs.forEach(item=>{
+  if(item&&item.type&&item.type.startsWith("image/")){
+   imgs.push({name:item.name,type:"image/jpeg",data:item.data});
+  }else if(item){
+   docs.push(item);
+  }
+ });
  const combined=[...docs,...imgs];
  const totalBytes=combined.reduce((acc,x)=>{
   const s=(x.data&&x.data.length)||(x.compressedData&&x.compressedData.length)||0;
